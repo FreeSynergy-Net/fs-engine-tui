@@ -2,6 +2,9 @@
 //! into a grid of character cells (a `ratatui` buffer): no GPU, no graphics library, no window system. Geometry is counted in CELLS, lengths
 //! of the theme are cells, and the radius of a theme is declared as not shown.
 //!
+//! The trusted layer (frame with the program identity, the AI mark, the safe zone, the vault and door prompt) is drawn LAST, above the whole
+//! client tree, by painters that no client block name can reach.
+//!
 //! The colours come from the tokens of a theme (`Palette`), as truecolor where the terminal says it can, else 256 or 16 colours
 //! (`ColourDepth`). A cue never rests on colour alone: a selected line has a mark, a disabled one is struck through, a problem has a mark.
 //! The frame answered to the compositor is the text of the rows (`FrameFormat::Cells`); the coloured buffer is read by the live host
@@ -18,6 +21,7 @@ mod colour;
 mod engine;
 mod paint;
 mod palette;
+mod trusted;
 
 pub use colour::ColourDepth;
 pub use engine::{BLOCKS, TuiEngine};

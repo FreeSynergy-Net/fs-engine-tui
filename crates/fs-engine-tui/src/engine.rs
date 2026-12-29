@@ -2,7 +2,7 @@
 //!
 //! Pattern: Port implementation (`EngineDraw`) with a Registry of buffers keyed by the target. The scene is checked by the caller
 //! (`CheckedScene`); the engine refuses a block it cannot draw and a look it does not have BEFORE it paints, so nothing is half drawn. The
-//! trusted layer is drawn last by `paint`.
+//! trusted layer is drawn last, above the client tree (`trusted`).
 
 use std::collections::HashMap;
 use std::sync::Mutex;

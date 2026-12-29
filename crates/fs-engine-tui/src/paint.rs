@@ -20,11 +20,12 @@ const BAR: &str = "\u{2502}";
 /// The mark of a divider of a stacked split.
 const RULE: &str = "\u{2500}";
 
-/// Paints the scene: the client tree. The trusted layer is a card (not drawn yet).
+/// Paints the scene: the client tree, then the trusted layer last.
 pub fn scene(buffer: &mut Buffer, scene: &Scene, palette: &Palette) {
     let page = Style::default().fg(palette.ink).bg(palette.page);
     buffer.set_style(buffer.area, page);
     node(buffer, &scene.root, palette);
+    crate::trusted::layer(buffer, &scene.trusted, palette);
 }
 
 fn rect_of(buffer: &Buffer, node: &Node) -> Rect {

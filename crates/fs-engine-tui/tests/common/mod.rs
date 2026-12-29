@@ -7,8 +7,8 @@
 
 use fs_core_engine_contract::{
     AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, DrawTarget, EngineDraw,
-    FrameFace, Geometry, IconName, LookName, Node, NodeId, Scene, SlotName, SlotValue, TokenSet,
-    TrustedLayer,
+    FrameFace, Geometry, IconName, LookName, Node, NodeId, PromptFace, Scene, SlotName, SlotValue,
+    TokenSet, TrustedLayer,
 };
 use fs_engine_tui::{ColourDepth, Palette, TuiEngine};
 
@@ -53,7 +53,17 @@ pub fn words(node: Node, slot: &str, text: &str) -> Node {
     )
 }
 
+/// A scene with an EMPTY trusted layer (a client may send one): the golden rows read the client tree alone.
 pub fn scene(root: Node) -> Scene {
+    Scene::new(
+        LookName::parse("default").expect("look"),
+        root,
+        TrustedLayer::empty(),
+    )
+}
+
+/// A scene with a frame at the top row, an AI mark and the given prompt.
+pub fn scene_with_trusted(root: Node, ai: AiMark, prompt: Option<PromptFace>) -> Scene {
     let width = u32::try_from(root.geometry.x()).unwrap_or(0) + root.geometry.width();
     let frame = FrameFace {
         program: DisplayText::new("Tasks").expect("text"),
@@ -62,9 +72,9 @@ pub fn scene(root: Node) -> Scene {
     };
     let trusted = TrustedLayer::new(
         frame,
-        AiMark::Absent,
+        ai,
         Geometry::new(0, 1, width.max(1), 1).expect("zone"),
-        None,
+        prompt,
     );
     Scene::new(LookName::parse("default").expect("look"), root, trusted)
 }
