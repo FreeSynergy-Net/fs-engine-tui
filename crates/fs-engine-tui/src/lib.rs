@@ -25,6 +25,7 @@ mod live;
 mod paint;
 mod palette;
 mod profile;
+mod table;
 mod trusted;
 
 pub use colour::ColourDepth;
