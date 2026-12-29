@@ -14,8 +14,8 @@ readme = "../../README.md"
 fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
 # The terminal grid and styles (foreign, unchanged). Nothing of a graphics stack: the row `no_graphics_stack` keeps it so.
 ratatui = { version = "0.30", default-features = false }
-# The data file of the engine profile (TOML, foreign parser unchanged; no graphics).
-toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
+# The reader of the engine profile file (a shipped crate of the engine repo; no graphics).
+fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 
 [dev-dependencies]
 # The conformance rows every engine passes.
