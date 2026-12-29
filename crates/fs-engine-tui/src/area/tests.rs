@@ -3,7 +3,7 @@
 //! Pattern: Table of cases.
 
 use super::clip;
-use fs_core_engine_contract::Geometry;
+use fs_core_engine::Geometry;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 

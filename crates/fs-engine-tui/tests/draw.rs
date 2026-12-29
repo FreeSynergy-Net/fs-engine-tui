@@ -6,7 +6,7 @@
 mod common;
 
 use common::{checked, engine, node, rows, scene, words};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     DisplayText, DrawTarget, EngineDraw, NodeState, SceneCode, SlotName, SlotValue, StateFlag,
 };
 use fs_engine_tui::{BLOCKS, ColourDepth};
@@ -78,7 +78,7 @@ fn a_detail_page_says_its_picture_by_name_its_title_and_its_fields() {
         .with_slot(
             SlotName::parse("face").expect("slot"),
             SlotValue::Picture(
-                fs_core_engine_contract::PictureName::parse("shot-1").expect("name"),
+                fs_core_engine::PictureName::parse("shot-1").expect("name"),
             ),
         )
         .with_slot(
@@ -160,7 +160,7 @@ fn forgetting_a_target_drops_its_buffer() {
 
 #[test]
 fn the_profile_says_a_terminal_shows_no_effect_and_needs_the_colours_only() {
-    use fs_core_engine_contract::{Capability, Shown, Token};
+    use fs_core_engine::{Capability, Shown, Token};
     let tui = engine(ColourDepth::TrueColour);
     let profile = tui.capabilities().profile;
     assert_eq!(profile.shows(), []);

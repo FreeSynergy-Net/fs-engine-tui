@@ -6,7 +6,7 @@
 mod common;
 
 use common::{checked, engine, node, scene, words};
-use fs_core_engine_contract::{DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue};
+use fs_core_engine::{DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue};
 use fs_engine_tui::{ColourDepth, clean_text};
 
 /// ESC `]52;c;` clipboard write, BEL, a C1 control, DEL and a cursor move.
@@ -22,7 +22,7 @@ fn labels(first_id: u64, texts: &[&str]) -> SlotValue {
     )
 }
 
-fn hostile_table() -> fs_core_engine_contract::Node {
+fn hostile_table() -> fs_core_engine::Node {
     let row = words(node(20, "item", (0, 0, 1, 1)), "x", "").with_slot(
         SlotName::parse("cells").expect("slot"),
         labels(300, &[HOSTILE, "fine"]),

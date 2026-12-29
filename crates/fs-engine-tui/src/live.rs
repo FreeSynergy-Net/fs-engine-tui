@@ -14,7 +14,7 @@ use crossterm::event::{
     DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind, KeyModifiers, poll, read,
 };
 use crossterm::execute;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     DrawTarget, EngineFailure, Presenting, SceneRefusal, WindowHost, WindowSpec, engine_failed,
 };
 use ratatui::DefaultTerminal;
@@ -63,7 +63,7 @@ impl Drop for Guard {
 mod signals {
     use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
-    use fs_core_engine_contract::SceneRefusal;
+    use fs_core_engine::SceneRefusal;
 
     /// True while a loop runs (a signal then ends the loop).
     static ACTIVE: AtomicBool = AtomicBool::new(false);
@@ -75,7 +75,7 @@ mod signals {
     pub fn watch() -> Result<(), SceneRefusal> {
         use std::sync::OnceLock;
 
-        use fs_core_engine_contract::{EngineFailure, engine_failed};
+        use fs_core_engine::{EngineFailure, engine_failed};
         use signal_hook::consts::{SIGHUP, SIGTERM};
         use signal_hook::low_level::{emulate_default_handler, register};
 

@@ -6,7 +6,7 @@
 mod common;
 
 use common::{engine, node, rows, words};
-use fs_core_engine_contract::{DisplayText, Node, SlotName, SlotValue};
+use fs_core_engine::{DisplayText, Node, SlotName, SlotValue};
 use fs_engine_tui::ColourDepth;
 
 /// A list of nodes with the slot `label`.

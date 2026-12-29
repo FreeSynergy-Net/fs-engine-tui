@@ -4,7 +4,7 @@
 //! window-relative cells; everything is clipped to the buffer, so a node outside the grid draws nothing. A cue never rests on colour alone:
 //! a selected line has the mark `>`, a disabled one is struck through, a problem has the mark `!`.
 
-use fs_core_engine_contract::{Node, Scene, StateFlag};
+use fs_core_engine::{Node, Scene, StateFlag};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};

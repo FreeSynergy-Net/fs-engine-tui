@@ -11,7 +11,7 @@ readme = "../../README.md"
 
 [dependencies]
 # The one engine contract (not released yet: local builds and the CI twin patch it by sha).
-fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
+fs-core-engine = { version = "0.1.0", registry = "freesynergy" }
 # The terminal grid and styles (foreign, unchanged). Nothing of a graphics stack: the row `no_graphics_stack` keeps it so.
 # The terminal (foreign, unchanged): raw mode, the alternate screen, key and mouse events. No graphics.
 ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }

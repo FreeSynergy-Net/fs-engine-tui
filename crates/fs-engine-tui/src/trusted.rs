@@ -5,7 +5,7 @@
 //! above the whole client tree. These painters are not in the table of client blocks, so no client block name can reach them. A cue is
 //! never a colour alone: the AI mark is the word `AI`.
 
-use fs_core_engine_contract::{AiMark, Geometry, TrustedLayer};
+use fs_core_engine::{AiMark, Geometry, TrustedLayer};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
