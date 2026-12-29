@@ -11,7 +11,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 
-use crate::form_field::more_line;
+use crate::form_field::{more_line, shown_text};
 use crate::palette::Palette;
 
 /// The most fields the page draws (the same data as the component block; a longer list is cut here and the rest is counted).
@@ -62,7 +62,7 @@ pub fn rows(page: &Node) -> Vec<Row> {
         let text = format!(
             "{}: {}",
             field.text_slot("label").unwrap_or(""),
-            field.text_slot("value").unwrap_or("")
+            shown_text(field, "value").unwrap_or("")
         );
         out.push(row(text, Role::Field));
     }

@@ -54,6 +54,17 @@ fn a_field_with_no_value_is_drawn_with_an_empty_one() {
 }
 
 #[test]
+fn a_masked_value_is_drawn_as_the_dots_never_as_an_empty_text() {
+    let secret = words(node(2, "item", (0, 0, 1, 1)), "label", "Key")
+        .with_slot(SlotName::parse("value").expect("slot"), SlotValue::Masked);
+    let shown = drawn(page("T", vec![secret]));
+    assert_eq!(
+        shown[1],
+        format!("Key: {}", fs_engine_tui::form_field::MASK)
+    );
+}
+
+#[test]
 fn past_the_most_fields_the_page_counts_the_rest() {
     let many: Vec<Node> = (0..MOST_FIELDS + 6)
         .map(|n| field(&format!("f{n}"), "v"))

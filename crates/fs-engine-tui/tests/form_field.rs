@@ -136,6 +136,26 @@ fn more_than_fifty_choices_draw_fifty_and_count_the_rest() {
 }
 
 #[test]
+fn the_cut_choices_line_counts_the_hidden_ticked_ones_as_the_blinc_drawer_does() {
+    let many: Vec<Node> = (0..60_u64)
+        .map(|n| choice(100 + n, &format!("c{n}"), n == 3 || n == 55 || n == 59))
+        .collect();
+    let field = row().with_slot(SlotName::parse("choices").expect("slot"), choices(many));
+    let lines = form_field::rows(&field);
+    assert_eq!(lines.last().expect("last").text, "+10 (2 [x])");
+}
+
+#[test]
+fn a_focused_choices_row_shows_the_focus_mark_after_its_label() {
+    let mut field = row().with_slot(
+        SlotName::parse("choices").expect("slot"),
+        choices(vec![choice(100, "one", true)]),
+    );
+    field.state = NodeState::default().with(StateFlag::Focused);
+    assert_eq!(form_field::rows(&field)[0].text, "Name |");
+}
+
+#[test]
 fn a_disabled_input_is_struck_through_besides_the_mark() {
     let tui = engine(ColourDepth::TrueColour);
     let mut field = row();

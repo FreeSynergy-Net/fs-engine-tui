@@ -61,6 +61,15 @@ fn row(text: String, role: Role) -> Row {
     Row { text, role }
 }
 
+/// The text of the slot as it is drawn: a secret value arrives masked in the node and is drawn as the dots, never as an empty text (the same as the Blinc drawer).
+pub(crate) fn shown_text<'a>(node: &'a Node, slot: &str) -> Option<&'a str> {
+    if matches!(node.slot(slot), Some(SlotValue::Masked)) {
+        Some(MASK)
+    } else {
+        node.text_slot(slot)
+    }
+}
+
 /// The words of the row, top to bottom: the label line (with the marks of its states), then the input or the choices, then the note. A
 /// display row (the flag `display`) is ONE line, `label: value`.
 #[must_use]
@@ -73,11 +82,7 @@ pub fn rows(field: &Node) -> Vec<Row> {
     if disabled {
         label = format!("{label} {DISABLED_MARK}");
     }
-    let value = if matches!(field.slot("value"), Some(SlotValue::Masked)) {
-        MASK
-    } else {
-        field.text_slot("value").unwrap_or("")
-    };
+    let value = shown_text(field, "value").unwrap_or("");
     if field.flag_slot("display") {
         return vec![row(format!("{label}: {value}"), Role::Label)];
     }
@@ -110,9 +115,21 @@ pub fn rows(field: &Node) -> Vec<Row> {
             let text = format!("{tick} {}", choice.text_slot("label").unwrap_or(""));
             out.push(row(text, Role::Input));
         }
+        if field.state.has(StateFlag::Focused) {
+            out[0].text = format!("{} {FOCUS_MARK}", out[0].text);
+        }
         let hidden = choices.len().saturating_sub(MOST_CHOICES);
         if hidden > 0 {
-            out.push(row(more_line(hidden, field.text_slot("more")), Role::Note));
+            let ticked = choices
+                .iter()
+                .skip(MOST_CHOICES)
+                .filter(|choice| choice.flag_slot("checked"))
+                .count();
+            let mut line = more_line(hidden, field.text_slot("more"));
+            if ticked > 0 {
+                line = format!("{line} ({ticked} {CHECKED_MARK})");
+            }
+            out.push(row(line, Role::Note));
         }
     }
     if let Some(problem) = field.text_slot("problem") {
