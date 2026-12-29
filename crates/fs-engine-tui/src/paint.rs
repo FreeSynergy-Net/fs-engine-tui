@@ -177,11 +177,10 @@ fn dividers(buffer: &mut Buffer, split: &Node, palette: &Palette) {
         return;
     };
     for pane in panes {
-        if pane.x() != first.x() {
-            let x = pane.x() - origin.x();
-            vertical(buffer, split, x - 1, style);
-        } else {
+        if pane.x() == first.x() {
             horizontal(buffer, split, pane.y() - origin.y() - 1, style);
+        } else {
+            vertical(buffer, split, pane.x() - origin.x() - 1, style);
         }
     }
 }
