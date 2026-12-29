@@ -2,7 +2,7 @@
 
 What is left to complete this repo (English; public, no internal notes).
 
-- [ ] 29.12. The trusted layer draws the frame, the AI mark `AI` and the safe zone (last, above the client tree); a scene with a vault or door PROMPT is refused before any paint as `prompt-unsupported`, because there is no input yet to answer it. With the terminal part (input) the prompt painter and a security row (A3/A4) on the exact head come together.
+- [ ] 30.12. The prompt is drawn (a box, first row `VAULT` or `DOOR` and the title, last above everything) and no longer refused. Still open: a security row (A3/A4) on the exact head; a pty row that a prompt scene is shown on a real terminal; what a person types into a vault prompt is shown by the compositor's own surface (the contract's `PromptFace` has no field), so no masked echo is drawn here.
 - [ ] 29.12. The theme: read a CSS theme through the one reader of the contract kit (tokens and the part rules of the subset, a partial notice for the left-out list); today the palette is made from a token set given by the caller. The kit is a dev-only crate by its own text: the reader must live where a shipped engine may depend on it (decision for the contract owners).
 - [ ] 29.12. More blocks (`grid`, `board`, `checklist`, `tile-grid`, `menu-bar`, `menu-entry`, `select`, `gantt`): each is a painter in `paint.rs`; a block not drawn is a partial notice, never a gap.
 - [ ] 29.12. Lengths of a theme in cells (`space-*`) and the wide characters (a cell of two columns, combining marks) in `line`.
