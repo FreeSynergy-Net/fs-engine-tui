@@ -96,4 +96,9 @@ fn main() {
         eprintln!("probe: {refusal:?}");
         std::process::exit(2);
     }
+    // `--linger`: the program goes on after a detach (a host keeps running); the row sends it a termination then
+    println!("probe: detached");
+    if std::env::args().any(|a| a == "--linger") {
+        std::thread::sleep(std::time::Duration::from_secs(120));
+    }
 }

@@ -3,12 +3,11 @@
 //! Pattern: Adapter (ratatui's terminal over crossterm behind the contract's `WindowHost`) with a guard that puts the terminal back on every
 //! way out of the loop (the end, an error, a panic: `ratatui::init` installs the panic hook that restores first). The person ends the loop
 //! with `ctrl-c` (raw mode swallows the signal); that is the frontend's detach, never the end of the program. It is run on a pseudo terminal by the row `tests/pty.rs`
-//! (draw, a key, a resize, `ctrl-c`, a panic of the host, `SIGTERM`); `SIGTERM` and `SIGHUP` end the loop like `ctrl-c`; a signal that kills the process without unwinding (SIGKILL) leaves the terminal
+//! (draw, a key, a resize, `ctrl-c`, a panic of the host, `SIGTERM`); `SIGTERM` and `SIGHUP` end the loop, the terminal is put back, and then the signal is raised again so the process ends (a termination is not a detach); a signal that kills the process without unwinding (SIGKILL) leaves the terminal
 //! raw, `reset` puts it back.
 
 use std::io::stdout;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use crossterm::event::{
@@ -33,31 +32,112 @@ struct Guard {
 
 impl Guard {
     fn enter() -> Result<Self, SceneRefusal> {
+        signals::watch()?;
         let terminal = ratatui::init();
         if execute!(stdout(), EnableMouseCapture).is_err() {
             ratatui::restore();
             return Err(engine_failed(EngineFailure::Other));
         }
+        signals::begin();
         Ok(Self { terminal })
     }
 }
 
 impl Drop for Guard {
     fn drop(&mut self) {
+        // the termination signals act as the system's default again before the terminal is put back
+        signals::end();
         let _ = execute!(stdout(), DisableMouseCapture);
         ratatui::restore();
     }
 }
 
-/// The flag that the termination signals of the system (`SIGTERM`, `SIGHUP`) set: the loop ends on it and the guard puts the terminal back,
-/// where a process killed by the default action of the signal would leave the terminal in raw mode. (No signal on other systems.)
-fn termination() -> Arc<AtomicBool> {
-    let flag = Arc::new(AtomicBool::new(false));
+/// The termination signals (`SIGTERM`, `SIGHUP`) while the loop runs: they end the loop, so the guard puts the terminal back, where the
+/// default action would kill the process with the terminal in raw mode. After the loop ends they act as the default again (the process ends):
+/// the handler is installed once for the process (`signal_hook` cannot restore the default by removing an action: the signal would be
+/// ignored from then on), and it forwards to the system's default action while no loop runs. No signals on other systems.
+mod signals {
+    use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+
+    use fs_core_engine_contract::{EngineFailure, SceneRefusal, engine_failed};
+
+    /// True while a loop runs (a signal then ends the loop).
+    static ACTIVE: AtomicBool = AtomicBool::new(false);
+    /// The number of the signal that came during the loop (0: none).
+    static ENDED: AtomicI32 = AtomicI32::new(0);
+
+    /// Installs the handlers once for the process; a signal that cannot be watched is named on standard error and refused.
     #[cfg(unix)]
-    for signal in [signal_hook::consts::SIGTERM, signal_hook::consts::SIGHUP] {
-        let _ = signal_hook::flag::register(signal, Arc::clone(&flag));
+    pub fn watch() -> Result<(), SceneRefusal> {
+        use std::sync::OnceLock;
+
+        use signal_hook::consts::{SIGHUP, SIGTERM};
+        use signal_hook::low_level::{emulate_default_handler, register};
+
+        static INSTALLED: OnceLock<Result<(), String>> = OnceLock::new();
+        let installed = INSTALLED.get_or_init(|| {
+            for (signal, name) in [(SIGTERM, "SIGTERM"), (SIGHUP, "SIGHUP")] {
+                // SAFETY: the action only stores into atomics and calls the default handler emulation, both fit for a signal handler.
+                let registered = unsafe {
+                    register(signal, move || {
+                        if ACTIVE.load(Ordering::SeqCst) {
+                            ENDED.store(signal, Ordering::SeqCst);
+                        } else {
+                            let _ = emulate_default_handler(signal);
+                        }
+                    })
+                };
+                if let Err(why) = registered {
+                    return Err(format!("{name}: {why}"));
+                }
+            }
+            Ok(())
+        });
+        installed.as_ref().map(|()| ()).map_err(|why| {
+            eprintln!("terminal: cannot watch the termination signals: {why}");
+            engine_failed(EngineFailure::Other)
+        })
     }
-    flag
+
+    /// No signals to watch on this system.
+    #[cfg(not(unix))]
+    #[allow(
+        clippy::unnecessary_wraps,
+        reason = "the same signature on every system"
+    )]
+    pub fn watch() -> Result<(), SceneRefusal> {
+        Ok(())
+    }
+
+    /// A loop starts: a signal ends it.
+    pub fn begin() {
+        ENDED.store(0, Ordering::SeqCst);
+        ACTIVE.store(true, Ordering::SeqCst);
+    }
+
+    /// The loop is over: a signal acts as the default again.
+    pub fn end() {
+        ACTIVE.store(false, Ordering::SeqCst);
+    }
+
+    /// Did a termination signal come during the loop?
+    pub fn ended() -> bool {
+        ENDED.load(Ordering::SeqCst) != 0
+    }
+
+    /// After the terminal is put back: when a termination signal ended the loop, the signal is raised again so the process ends as the
+    /// system means it (a termination is not a detach; the program does not go on).
+    #[cfg(unix)]
+    pub fn terminate_if_signalled() {
+        let signal = ENDED.swap(0, Ordering::SeqCst);
+        if signal != 0 {
+            let _ = signal_hook::low_level::raise(signal);
+        }
+    }
+
+    /// No signals on this system.
+    #[cfg(not(unix))]
+    pub fn terminate_if_signalled() {}
 }
 
 /// Is the event the key that ends the loop (`ctrl-c`)?
@@ -71,14 +151,24 @@ fn is_detach(event: &Event) -> bool {
 /// Shows the windows of `host` on the terminal until the person detaches (`ctrl-c`) or the host answers `Presenting::Close`.
 ///
 /// # Errors
-/// `engine-failed` when the terminal cannot be entered or read (the words go to standard error); the refusals of the host's `open` and
+/// `engine-failed` when the terminal cannot be entered, or a termination signal cannot be watched or read (the words go to standard error); the refusals of the host's `open` and
 /// `redraw` are returned as they came.
 pub fn run<H: WindowHost>(
     engine: &Arc<TuiEngine>,
     spec: &WindowSpec,
+    host: H,
+) -> Result<(), SceneRefusal> {
+    let result = run_loop(engine, spec, host);
+    // the guard is gone, the terminal is back: a termination signal now ends the process
+    signals::terminate_if_signalled();
+    result
+}
+
+fn run_loop<H: WindowHost>(
+    engine: &Arc<TuiEngine>,
+    spec: &WindowSpec,
     mut host: H,
 ) -> Result<(), SceneRefusal> {
-    let ended = termination();
     let mut guard = Guard::enter()?;
     // the title of the window is the title of the terminal's tab, when it has one
     let _ = execute!(
@@ -88,7 +178,7 @@ pub fn run<H: WindowHost>(
     host.open()?;
     let mut target: Option<DrawTarget> = None;
     loop {
-        if ended.load(Ordering::Relaxed) || host.redraw()? == Presenting::Close {
+        if signals::ended() || host.redraw()? == Presenting::Close {
             return Ok(());
         }
         target = engine.latest().or(target);
