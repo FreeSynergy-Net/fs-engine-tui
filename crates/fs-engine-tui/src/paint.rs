@@ -109,6 +109,7 @@ fn node(buffer: &mut Buffer, node_ref: &Node, palette: &Palette) {
         "split" => dividers(buffer, node_ref, palette),
         "workbench" => workbench(buffer, area, node_ref, palette),
         "form-field" => crate::form_field::paint(buffer, area, node_ref, palette),
+        "search-field" => crate::search_field::paint(buffer, area, node_ref, palette),
         "table" => crate::table::paint(buffer, area, node_ref, palette),
         _ => {}
     }

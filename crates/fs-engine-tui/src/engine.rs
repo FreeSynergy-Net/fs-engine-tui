@@ -20,7 +20,7 @@ use crate::palette::Palette;
 
 /// The blocks this engine draws, in the order of the table. A block not in it is refused as `block-unsupported`, so the compositor shows
 /// the partial notice for it.
-pub const BLOCKS: [&str; 12] = [
+pub const BLOCKS: [&str; 13] = [
     "app-window",
     "detail-page",
     "empty-state",
@@ -28,6 +28,7 @@ pub const BLOCKS: [&str; 12] = [
     "item",
     "list",
     "partial-notice",
+    "search-field",
     "split",
     "status-line",
     "table",

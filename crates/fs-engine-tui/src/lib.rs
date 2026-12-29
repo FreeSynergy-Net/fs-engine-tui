@@ -27,6 +27,7 @@ mod live;
 mod paint;
 mod palette;
 mod profile;
+pub mod search_field;
 mod table;
 mod trusted;
 
