@@ -40,6 +40,10 @@ fn probe_path() -> PathBuf {
 }
 
 fn start() -> Session {
+    start_with(&[])
+}
+
+fn start_with(args: &[&str]) -> Session {
     let pty = native_pty_system()
         .openpty(PtySize {
             rows: 24,
@@ -49,6 +53,7 @@ fn start() -> Session {
         })
         .expect("a pty");
     let mut command = CommandBuilder::new(probe_path());
+    command.args(args);
     command.env("TERM", "xterm-256color");
     let child = pty.slave.spawn_command(command).expect("the probe starts");
     drop(pty.slave);
@@ -173,7 +178,7 @@ fn the_terminal_is_put_back_after_a_panic_of_the_host() {
 }
 
 #[test]
-fn a_termination_signal_ends_the_loop_and_puts_the_terminal_back() {
+fn a_termination_signal_puts_the_terminal_back_and_ends_the_process() {
     let mut session = start();
     session.wait_for("probe: 0 keys");
     let pid = session.child.process_id().expect("a process id");
@@ -182,6 +187,28 @@ fn a_termination_signal_ends_the_loop_and_puts_the_terminal_back() {
         .status()
         .expect("kill runs");
     assert!(sent.success(), "the signal was sent");
-    assert!(session.finish(), "the loop ends well on SIGTERM");
+    assert!(
+        !session.finish(),
+        "a termination ends the process (it is not a detach: the program does not go on)"
+    );
     session.left_the_terminal_clean();
+}
+
+#[test]
+fn a_termination_after_the_loop_ended_still_ends_the_process() {
+    let mut session = start_with(&["--linger"]);
+    session.wait_for("probe: 0 keys");
+    session.send(&[0x03]);
+    session.wait_for("probe: detached");
+    let pid = session.child.process_id().expect("a process id");
+    let sent = std::process::Command::new("kill")
+        .args(["-TERM", &pid.to_string()])
+        .status()
+        .expect("kill runs");
+    assert!(sent.success(), "the signal was sent");
+    // the program lingered for 120 s; the row waits 30 s: only the signal can end it that soon
+    assert!(
+        !session.finish(),
+        "the signal ended the process, not the end of the sleep"
+    );
 }
