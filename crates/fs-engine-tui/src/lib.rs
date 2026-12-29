@@ -20,6 +20,8 @@
 mod area;
 mod colour;
 mod engine;
+mod input;
+mod live;
 mod paint;
 mod palette;
 mod profile;
@@ -27,5 +29,7 @@ mod trusted;
 
 pub use colour::ColourDepth;
 pub use engine::{BLOCKS, TuiEngine};
+pub use input::{key_input, key_name, mouse_input};
+pub use live::run;
 pub use palette::Palette;
 pub use profile::engine_profile;

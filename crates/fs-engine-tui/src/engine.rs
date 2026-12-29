@@ -44,6 +44,7 @@ const MAX_SIDE: u32 = 1024;
 pub struct TuiEngine {
     palette: Palette,
     buffers: Mutex<HashMap<DrawTarget, Buffer>>,
+    latest: Mutex<Option<DrawTarget>>,
 }
 
 impl TuiEngine {
@@ -53,6 +54,7 @@ impl TuiEngine {
         Self {
             palette,
             buffers: Mutex::new(HashMap::new()),
+            latest: Mutex::new(None),
         }
     }
 
@@ -60,6 +62,15 @@ impl TuiEngine {
     #[must_use]
     pub fn buffer(&self, target: DrawTarget) -> Option<Buffer> {
         self.lock().get(&target).cloned()
+    }
+
+    /// The target drawn last (the one window of a terminal), if any.
+    #[must_use]
+    pub fn latest(&self) -> Option<DrawTarget> {
+        *self
+            .latest
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<DrawTarget, Buffer>> {
@@ -149,6 +160,10 @@ impl EngineDraw for TuiEngine {
             bytes: rows(&buffer).into_bytes(),
         };
         self.lock().insert(target, buffer);
+        *self
+            .latest
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(target);
         Ok(frame)
     }
 
