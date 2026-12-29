@@ -22,6 +22,7 @@ mod avatar;
 mod clean;
 mod colour;
 mod engine;
+mod grid;
 mod input;
 mod live;
 mod paint;

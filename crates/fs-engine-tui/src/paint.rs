@@ -110,6 +110,7 @@ fn node(buffer: &mut Buffer, node_ref: &Node, palette: &Palette) {
         "workbench" => workbench(buffer, area, node_ref, palette),
         "table" => crate::table::paint(buffer, area, node_ref, palette),
         "avatar" => crate::avatar::paint(buffer, area, node_ref, palette),
+        "grid" => crate::grid::paint(buffer, area, node_ref, palette),
         _ => {}
     }
     for child in &node_ref.children {
