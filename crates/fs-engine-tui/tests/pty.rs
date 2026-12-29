@@ -24,7 +24,10 @@ struct Session {
     writer: Box<dyn Write + Send>,
     child: Box<dyn Child + Send + Sync>,
     chunks: Receiver<Vec<u8>>,
+    /// Everything the terminal was sent, raw (the escape sequences are checked here).
     seen: String,
+    /// The screen a terminal would show after those bytes (the text is checked here: the engine redraws only the cells that changed).
+    screen: vt100::Parser,
 }
 
 fn probe_path() -> PathBuf {
@@ -66,23 +69,32 @@ fn start() -> Session {
         child,
         chunks,
         seen: String::new(),
+        screen: vt100::Parser::new(24, 80, 0),
     }
 }
 
 impl Session {
-    /// Reads until the output holds `text`; panics with what was seen after the deadline.
+    fn take(&mut self, bytes: &[u8]) {
+        self.seen.push_str(&String::from_utf8_lossy(bytes));
+        self.screen.process(bytes);
+    }
+
+    /// Reads until the SCREEN shows `text`; panics with the screen after the deadline.
     fn wait_for(&mut self, text: &str) {
         let deadline = Instant::now() + WAIT;
-        while !self.seen.contains(text) {
+        while !self.screen.screen().contents().contains(text) {
             let left = deadline.saturating_duration_since(Instant::now());
             match self
                 .chunks
                 .recv_timeout(left.min(Duration::from_millis(200)))
             {
-                Ok(bytes) => self.seen.push_str(&String::from_utf8_lossy(&bytes)),
+                Ok(bytes) => self.take(&bytes),
                 Err(_) if Instant::now() >= deadline => {
                     let _ = self.child.kill();
-                    panic!("waited for {text:?}; the terminal showed {:?}", self.seen);
+                    panic!(
+                        "waited for {text:?}; the screen showed {:?}",
+                        self.screen.screen().contents()
+                    );
                 }
                 Err(_) => {}
             }
@@ -105,7 +117,7 @@ impl Session {
             std::thread::sleep(Duration::from_millis(50));
         };
         while let Ok(bytes) = self.chunks.recv_timeout(Duration::from_millis(500)) {
-            self.seen.push_str(&String::from_utf8_lossy(&bytes));
+            self.take(&bytes);
         }
         status.success()
     }
