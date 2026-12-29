@@ -6,9 +6,7 @@
 mod common;
 
 use common::{checked, engine, node, scene, words};
-use fs_core_engine::{
-    DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue, is_unsafe_character,
-};
+use fs_core_engine::{DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue};
 use fs_engine_tui::{ColourDepth, clean_text};
 
 /// ESC `]52;c;` clipboard write, BEL, a C1 control, DEL and a cursor move.
@@ -41,7 +39,8 @@ fn hostile_table() -> fs_core_engine::Node {
 }
 
 fn no_control(text: &str) -> bool {
-    text.chars().all(|c| c == '\n' || !is_unsafe_character(c))
+    text.chars()
+        .all(|c| c == '\n' || !(c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}' | '\u{2028}' | '\u{2029}')))
 }
 
 #[test]
@@ -118,17 +117,59 @@ fn the_second_column_of_a_table_starts_where_it_should_after_a_wide_cell() {
 }
 
 #[test]
-fn the_bidi_marks_and_the_line_and_paragraph_separators_are_mapped_too() {
+fn the_line_and_paragraph_separators_are_mapped_and_the_bidi_marks_pass() {
+    assert_eq!(clean_text("a\u{2028}b\u{2029}c"), "a\u{FFFD}b\u{FFFD}c");
+    // the marks a person writes in mixed text stay
     assert_eq!(
-        clean_text("a\u{200e}b\u{200f}c\u{61c}d\u{2028}e\u{2029}f"),
-        "a\u{FFFD}b\u{FFFD}c\u{FFFD}d\u{FFFD}e\u{FFFD}f"
+        clean_text("a\u{200e}b\u{200f}c\u{61c}d"),
+        "a\u{200e}b\u{200f}c\u{61c}d"
     );
 }
 
 #[test]
-fn the_zero_width_characters_and_the_byte_order_mark_are_mapped_too() {
-    assert_eq!(
-        clean_text("a\u{200b}b\u{feff}c\u{2060}d\u{ad}e"),
-        "a\u{FFFD}b\u{FFFD}c\u{FFFD}d\u{FFFD}e"
-    );
+fn every_bidi_control_and_an_escape_are_replaced() {
+    let bidi = [
+        '\u{202a}', '\u{202b}', '\u{202c}', '\u{202d}', '\u{202e}', '\u{2066}', '\u{2067}',
+        '\u{2068}', '\u{2069}', '\u{1b}',
+    ];
+    for c in bidi {
+        assert_eq!(
+            clean_text(&format!("a{c}b")),
+            "a\u{FFFD}b",
+            "U+{:04X}",
+            c as u32
+        );
+    }
+}
+
+#[test]
+fn what_a_person_may_store_passes_unchanged() {
+    // a Persian word with ZWNJ, an emoji family with ZWJ, the flag of England (tag characters), a soft hyphen, a zero width space
+    let words = [
+        "\u{645}\u{6cc}\u{200c}\u{62e}\u{648}\u{627}\u{647}\u{645}",
+        "\u{1f468}\u{200d}\u{1f469}\u{200d}\u{1f467}\u{200d}\u{1f466}",
+        "\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}",
+        "co\u{ad}operate",
+        "a\u{200b}b",
+    ];
+    for word in words {
+        assert_eq!(clean_text(word), word);
+    }
+}
+
+#[test]
+fn the_width_is_measured_by_grapheme_cluster() {
+    use fs_engine_tui::fit_text;
+    let family = "\u{1f468}\u{200d}\u{1f469}\u{200d}\u{1f467}\u{200d}\u{1f466}";
+    let england = "\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}";
+    // a family and a flag are each ONE cluster of two cells: they fit in two cells whole, never cut in half
+    assert_eq!(fit_text(family, 2), family);
+    assert_eq!(fit_text(england, 2), england);
+    assert_eq!(fit_text(family, 1), "");
+    // the tag characters and the zero width space take no cell; the soft hyphen takes one
+    assert_eq!(fit_text("a\u{200b}b", 2), "a\u{200b}b");
+    assert_eq!(fit_text("co\u{ad}op", 3), "co\u{ad}");
+    // the Persian word keeps its ZWNJ
+    let persian = "\u{645}\u{6cc}\u{200c}\u{62e}\u{648}\u{627}\u{647}\u{645}";
+    assert_eq!(fit_text(persian, 40), persian);
 }
