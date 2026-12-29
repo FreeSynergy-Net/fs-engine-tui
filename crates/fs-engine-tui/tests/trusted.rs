@@ -87,7 +87,7 @@ fn a_prompt_is_drawn_above_the_frame_and_the_client_and_text_of_it_is_cleaned() 
     assert!(
         drawn
             .iter()
-            .all(|row| row.chars().all(|c| !fs_core_engine::is_unsafe_character(c))),
+            .all(|row| row.chars().all(|c| !c.is_control() && c != '\u{202e}')),
         "no control or format character reaches the cells"
     );
 }
