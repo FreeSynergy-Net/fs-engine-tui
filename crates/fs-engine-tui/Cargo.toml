@@ -22,3 +22,7 @@ fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 [dev-dependencies]
 # The conformance rows every engine passes.
 fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }
+
+# The pty row `tests/pty.rs` runs the probe on a pseudo terminal (foreign, unchanged; unix only).
+[target.'cfg(unix)'.dev-dependencies]
+portable-pty = "0.9"
