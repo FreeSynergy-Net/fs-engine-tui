@@ -33,12 +33,16 @@ struct Guard {
 impl Guard {
     fn enter() -> Result<Self, SceneRefusal> {
         signals::watch()?;
+        if !signals::begin() {
+            eprintln!("terminal: one live loop at a time in a process");
+            return Err(engine_failed(EngineFailure::Other));
+        }
         let terminal = ratatui::init();
         if execute!(stdout(), EnableMouseCapture).is_err() {
             ratatui::restore();
+            signals::end();
             return Err(engine_failed(EngineFailure::Other));
         }
-        signals::begin();
         Ok(Self { terminal })
     }
 }
@@ -109,10 +113,17 @@ mod signals {
         Ok(())
     }
 
-    /// A loop starts: a signal ends it.
-    pub fn begin() {
+    /// A loop starts: a signal ends it. One live loop at a time in a process (the pair of flags is the process's): false when a loop
+    /// already runs.
+    pub fn begin() -> bool {
+        if ACTIVE
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .is_err()
+        {
+            return false;
+        }
         ENDED.store(0, Ordering::SeqCst);
-        ACTIVE.store(true, Ordering::SeqCst);
+        true
     }
 
     /// The loop is over: a signal acts as the default again.
@@ -151,7 +162,7 @@ fn is_detach(event: &Event) -> bool {
 /// Shows the windows of `host` on the terminal until the person detaches (`ctrl-c`) or the host answers `Presenting::Close`.
 ///
 /// # Errors
-/// `engine-failed` when the terminal cannot be entered, or a termination signal cannot be watched or read (the words go to standard error); the refusals of the host's `open` and
+/// `engine-failed` when a loop already runs in this process (one live loop at a time), the terminal cannot be entered, or a termination signal cannot be watched or read (the words go to standard error); the refusals of the host's `open` and
 /// `redraw` are returned as they came.
 pub fn run<H: WindowHost>(
     engine: &Arc<TuiEngine>,
@@ -206,5 +217,19 @@ fn run_loop<H: WindowHost>(
         if let (Some(raw), Some(target)) = (raw, target) {
             host.input(target, raw);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::signals;
+
+    #[test]
+    fn a_second_loop_is_refused_while_one_runs_and_allowed_after_it_ended() {
+        assert!(signals::begin(), "the first loop starts");
+        assert!(!signals::begin(), "a second one is refused");
+        signals::end();
+        assert!(signals::begin(), "after the end a loop starts again");
+        signals::end();
     }
 }
