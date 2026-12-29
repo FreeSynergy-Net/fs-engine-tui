@@ -29,7 +29,7 @@ fn fill(buffer: &mut Buffer, area: Rect, style: Style) {
 
 fn put(buffer: &mut Buffer, area: Rect, row: u16, text: &str, style: Style) {
     if row < area.height && area.width > 0 {
-        let shown: String = text.chars().take(usize::from(area.width)).collect();
+        let shown = crate::clean::fit(text, usize::from(area.width));
         buffer.set_string(area.x, area.y + row, shown, style);
     }
 }

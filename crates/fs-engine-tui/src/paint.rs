@@ -8,6 +8,7 @@ use fs_core_engine_contract::{Node, Scene, StateFlag};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
+use unicode_width::UnicodeWidthStr;
 
 use crate::palette::Palette;
 
@@ -39,7 +40,7 @@ fn line(buffer: &mut Buffer, area: Rect, row: u16, text: &str, style: Style) {
         return;
     }
     let max = usize::from(area.width);
-    let shown: String = text.chars().take(max).collect();
+    let shown = crate::clean::fit(text, max);
     buffer.set_string(area.x, area.y + row, shown, style);
 }
 
@@ -129,12 +130,14 @@ fn item(buffer: &mut Buffer, area: Rect, item: &Node, palette: &Palette) {
             .add_modifier(Modifier::CROSSED_OUT);
     }
     let mark = if selected { SELECTED_MARK } else { " " };
-    let mut text = format!("{mark} {}", item.text_slot("label").unwrap_or(""));
+    let mut text = crate::clean::text(&format!("{mark} {}", item.text_slot("label").unwrap_or("")));
     if let Some(shortcut) = item.text_slot("shortcut") {
-        let gap =
-            usize::from(area.width).saturating_sub(text.chars().count() + shortcut.chars().count());
+        let shortcut = crate::clean::text(shortcut);
+        let gap = usize::from(area.width).saturating_sub(
+            UnicodeWidthStr::width(text.as_str()) + UnicodeWidthStr::width(shortcut.as_str()),
+        );
         text.push_str(&" ".repeat(gap));
-        text.push_str(shortcut);
+        text.push_str(&shortcut);
     }
     line(buffer, area, 0, &text, style);
 }

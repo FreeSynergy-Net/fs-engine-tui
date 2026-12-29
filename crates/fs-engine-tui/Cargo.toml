@@ -16,6 +16,8 @@ fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
 # The terminal (foreign, unchanged): raw mode, the alternate screen, key and mouse events. No graphics.
 ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
 crossterm = "0.29"
+# The display width of a character (foreign, unchanged; the same crate ratatui uses).
+unicode-width = "0.2"
 # The reader of the engine profile file (a shipped crate of the engine repo; no graphics).
 fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 
