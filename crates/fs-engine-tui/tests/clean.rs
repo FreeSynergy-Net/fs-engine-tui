@@ -1,0 +1,78 @@
+//! Tests: the output floor: an ESC, a C1 control, a BEL and a DEL in the text of a scene (a caption, a cell, a label, a status line) never
+//! reach the cells, the frame or the window title.
+//!
+//! Pattern: Hostile rows - one injection string in every place a program's text is drawn.
+
+mod common;
+
+use common::{checked, engine, node, scene, words};
+use fs_core_engine_contract::{DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue};
+use fs_engine_tui::{ColourDepth, clean_text};
+
+/// ESC `]52;c;` clipboard write, BEL, a C1 control, DEL and a cursor move.
+const HOSTILE: &str = "ok\u{1b}]52;c;Zm9v\u{7}\u{85}\u{7f}\u{1b}[2J end";
+
+fn labels(texts: &[&str]) -> SlotValue {
+    SlotValue::List(
+        texts
+            .iter()
+            .zip(2_u64..)
+            .map(|(text, id)| words(node(id, "item", (0, 0, 1, 1)), "label", text))
+            .collect(),
+    )
+}
+
+fn hostile_table() -> fs_core_engine_contract::Node {
+    let row = words(node(20, "item", (0, 0, 1, 1)), "x", "").with_slot(
+        SlotName::parse("cells").expect("slot"),
+        labels(&[HOSTILE, "fine"]),
+    );
+    words(node(1, "table", (0, 0, 40, 5)), "caption", HOSTILE)
+        .with_slot(
+            SlotName::parse("columns").expect("slot"),
+            labels(&[HOSTILE, "Due"]),
+        )
+        .with_slot(
+            SlotName::parse("rows").expect("slot"),
+            SlotValue::List(vec![row]),
+        )
+}
+
+fn no_control(text: &str) -> bool {
+    text.chars().all(|c| !c.is_control() || c == '\n')
+}
+
+#[test]
+fn no_control_character_of_a_table_reaches_the_frame_or_the_cells() {
+    let tui = engine(ColourDepth::TrueColour);
+    let drawn = scene(hostile_table());
+    let frame = tui.draw(DrawTarget(1), checked(&drawn)).expect("a frame");
+    let text = String::from_utf8(frame.bytes).expect("text rows");
+    assert!(no_control(&text), "the frame: {text:?}");
+    assert!(text.contains("ok"), "the harmless part is drawn: {text:?}");
+    let buffer = tui.buffer(DrawTarget(1)).expect("a buffer");
+    for cell in &buffer.content {
+        assert!(no_control(cell.symbol()), "a cell: {:?}", cell.symbol());
+    }
+}
+
+#[test]
+fn no_control_character_of_a_text_a_label_or_a_status_line_reaches_the_cells() {
+    let tui = engine(ColourDepth::TrueColour);
+    for (block, slot) in [("text", "text"), ("item", "label"), ("status-line", "text")] {
+        let drawn = scene(words(node(1, block, (0, 0, 40, 2)), slot, HOSTILE));
+        tui.draw(DrawTarget(2), checked(&drawn)).expect("a frame");
+        let buffer = tui.buffer(DrawTarget(2)).expect("a buffer");
+        for cell in &buffer.content {
+            assert!(no_control(cell.symbol()), "{block}: {:?}", cell.symbol());
+        }
+    }
+}
+
+#[test]
+fn the_title_of_the_window_is_cleaned_before_it_is_written_as_a_sequence() {
+    let title = DisplayText::new(HOSTILE).expect("a text");
+    let clean = clean_text(title.as_str());
+    assert!(no_control(&clean));
+    assert_eq!(clean, "ok]52;c;Zm9v[2J end");
+}

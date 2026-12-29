@@ -26,6 +26,8 @@ pub fn scene(buffer: &mut Buffer, scene: &Scene, palette: &Palette) {
     buffer.set_style(buffer.area, page);
     node(buffer, &scene.root, palette);
     crate::trusted::layer(buffer, &scene.trusted, palette);
+    // the output floor: nothing a painter drew may carry a control character to the terminal
+    crate::clean::sweep(buffer);
 }
 
 fn rect_of(buffer: &Buffer, node: &Node) -> Rect {

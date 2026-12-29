@@ -188,7 +188,7 @@ fn run_loop<H: WindowHost>(
     // the title of the window is the title of the terminal's tab, when it has one
     let _ = execute!(
         stdout(),
-        crossterm::terminal::SetTitle(spec.title().as_str())
+        crossterm::terminal::SetTitle(crate::clean::text(spec.title().as_str()))
     );
     host.open()?;
     let mut target: Option<DrawTarget> = None;
