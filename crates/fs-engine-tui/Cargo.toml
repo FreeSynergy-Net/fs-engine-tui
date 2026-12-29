@@ -19,6 +19,10 @@ crossterm = "0.29"
 # The reader of the engine profile file (a shipped crate of the engine repo; no graphics).
 fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 
+# The termination signals end the live loop so that the terminal is put back (foreign, unchanged; unix only).
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
+
 [dev-dependencies]
 # The conformance rows every engine passes.
 fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }

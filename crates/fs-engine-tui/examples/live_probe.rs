@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use fs_core_engine_contract::{
-    BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, Gesture, Geometry,
+    BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, Geometry, Gesture,
     LookName, Node, NodeId, Presenting, RawInput, Scene, SceneRefusal, SlotName, SlotValue,
     TokenSet, TrustedLayer, WindowHost, WindowSpec,
 };
@@ -83,7 +83,8 @@ impl WindowHost for Probe {
 
 fn main() {
     let tokens = TokenSet::from_pairs(THEME).expect("the theme");
-    let palette = Palette::from_tokens("default", &tokens, ColourDepth::TrueColour).expect("a palette");
+    let palette =
+        Palette::from_tokens("default", &tokens, ColourDepth::TrueColour).expect("a palette");
     let engine = Arc::new(TuiEngine::new(palette));
     let spec = WindowSpec::new(DisplayText::new("probe").expect("title"), 640, 480, true)
         .expect("a window");
