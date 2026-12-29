@@ -75,7 +75,10 @@ impl Session {
         let deadline = Instant::now() + WAIT;
         while !self.seen.contains(text) {
             let left = deadline.saturating_duration_since(Instant::now());
-            match self.chunks.recv_timeout(left.min(Duration::from_millis(200))) {
+            match self
+                .chunks
+                .recv_timeout(left.min(Duration::from_millis(200)))
+            {
                 Ok(bytes) => self.seen.push_str(&String::from_utf8_lossy(&bytes)),
                 Err(_) if Instant::now() >= deadline => {
                     let _ = self.child.kill();
@@ -108,11 +111,20 @@ impl Session {
     }
 
     fn left_the_terminal_clean(&self) {
-        let enter = self.seen.find(ENTER_ALT).expect("it entered the alternate screen");
-        let leave = self.seen.rfind(LEAVE_ALT).expect("it left the alternate screen");
+        let enter = self
+            .seen
+            .find(ENTER_ALT)
+            .expect("it entered the alternate screen");
+        let leave = self
+            .seen
+            .rfind(LEAVE_ALT)
+            .expect("it left the alternate screen");
         assert!(enter < leave, "left after entering");
         assert!(self.seen[leave..].contains(SHOW_CURSOR) || self.seen.contains(SHOW_CURSOR));
-        assert!(self.seen.contains(MOUSE_OFF), "mouse capture was switched off");
+        assert!(
+            self.seen.contains(MOUSE_OFF),
+            "mouse capture was switched off"
+        );
     }
 }
 
@@ -145,5 +157,19 @@ fn the_terminal_is_put_back_after_a_panic_of_the_host() {
     session.wait_for("probe: 0 keys");
     session.send(b"p");
     assert!(!session.finish(), "the probe panics on p");
+    session.left_the_terminal_clean();
+}
+
+#[test]
+fn a_termination_signal_ends_the_loop_and_puts_the_terminal_back() {
+    let mut session = start();
+    session.wait_for("probe: 0 keys");
+    let pid = session.child.process_id().expect("a process id");
+    let sent = std::process::Command::new("kill")
+        .args(["-TERM", &pid.to_string()])
+        .status()
+        .expect("kill runs");
+    assert!(sent.success(), "the signal was sent");
+    assert!(session.finish(), "the loop ends well on SIGTERM");
     session.left_the_terminal_clean();
 }

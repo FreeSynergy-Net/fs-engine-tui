@@ -2,12 +2,13 @@
 //!
 //! Pattern: Adapter (ratatui's terminal over crossterm behind the contract's `WindowHost`) with a guard that puts the terminal back on every
 //! way out of the loop (the end, an error, a panic: `ratatui::init` installs the panic hook that restores first). The person ends the loop
-//! with `ctrl-c` (raw mode swallows the signal); that is the frontend's detach, never the end of the program. UNVERIFIED on a real
-//! terminal: no run was made by CI (it has no tty); a signal that kills the process without unwinding (SIGKILL) leaves the terminal
+//! with `ctrl-c` (raw mode swallows the signal); that is the frontend's detach, never the end of the program. It is run on a pseudo terminal by the row `tests/pty.rs`
+//! (draw, a key, a resize, `ctrl-c`, a panic of the host, `SIGTERM`); `SIGTERM` and `SIGHUP` end the loop like `ctrl-c`; a signal that kills the process without unwinding (SIGKILL) leaves the terminal
 //! raw, `reset` puts it back.
 
 use std::io::stdout;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use crossterm::event::{
@@ -48,6 +49,17 @@ impl Drop for Guard {
     }
 }
 
+/// The flag that the termination signals of the system (`SIGTERM`, `SIGHUP`) set: the loop ends on it and the guard puts the terminal back,
+/// where a process killed by the default action of the signal would leave the terminal in raw mode. (No signal on other systems.)
+fn termination() -> Arc<AtomicBool> {
+    let flag = Arc::new(AtomicBool::new(false));
+    #[cfg(unix)]
+    for signal in [signal_hook::consts::SIGTERM, signal_hook::consts::SIGHUP] {
+        let _ = signal_hook::flag::register(signal, Arc::clone(&flag));
+    }
+    flag
+}
+
 /// Is the event the key that ends the loop (`ctrl-c`)?
 fn is_detach(event: &Event) -> bool {
     matches!(event, Event::Key(key)
@@ -66,6 +78,7 @@ pub fn run<H: WindowHost>(
     spec: &WindowSpec,
     mut host: H,
 ) -> Result<(), SceneRefusal> {
+    let ended = termination();
     let mut guard = Guard::enter()?;
     // the title of the window is the title of the terminal's tab, when it has one
     let _ = execute!(
@@ -75,7 +88,7 @@ pub fn run<H: WindowHost>(
     host.open()?;
     let mut target: Option<DrawTarget> = None;
     loop {
-        if host.redraw()? == Presenting::Close {
+        if ended.load(Ordering::Relaxed) || host.redraw()? == Presenting::Close {
             return Ok(());
         }
         target = engine.latest().or(target);
