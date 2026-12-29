@@ -84,7 +84,7 @@ fn node(buffer: &mut Buffer, node_ref: &Node, palette: &Palette) {
             }
         }
         "item" => item(buffer, area, node_ref, palette),
-        "detail-page" => detail_page(buffer, area, node_ref, palette),
+        "detail-page" => crate::detail_page::paint(buffer, area, node_ref, palette),
         "partial-notice" => {
             let style = Style::default().fg(palette.problem_ink).bg(palette.problem);
             buffer.set_style(area, style);
@@ -142,39 +142,6 @@ fn item(buffer: &mut Buffer, area: Rect, item: &Node, palette: &Palette) {
         text.push_str(&shortcut);
     }
     line(buffer, area, 0, &text, style);
-}
-
-fn detail_page(buffer: &mut Buffer, area: Rect, page: &Node, palette: &Palette) {
-    let ink = Style::default().fg(palette.ink).bg(palette.page);
-    let dim = Style::default().fg(palette.ink_dim).bg(palette.page);
-    let mut row = 0_u16;
-    let mut put = |buffer: &mut Buffer, text: &str, style: Style| {
-        line(buffer, area, row, text, style);
-        row = row.saturating_add(1);
-    };
-    if let Some(name) = page.picture_slot("face") {
-        // a terminal shows no picture: the name is said, never an image made up
-        put(buffer, &format!("[picture: {name}]"), dim);
-    }
-    put(
-        buffer,
-        page.text_slot("title").unwrap_or(""),
-        ink.add_modifier(Modifier::BOLD),
-    );
-    if let Some(summary) = page.text_slot("summary") {
-        put(buffer, summary, dim);
-    }
-    if let Some(state) = page.text_slot("state") {
-        put(buffer, state, dim);
-    }
-    for field in page.list_slot("fields") {
-        let text = format!(
-            "{}: {}",
-            field.text_slot("label").unwrap_or(""),
-            field.text_slot("value").unwrap_or("")
-        );
-        put(buffer, &text, ink);
-    }
 }
 
 fn dividers(buffer: &mut Buffer, split: &Node, palette: &Palette) {

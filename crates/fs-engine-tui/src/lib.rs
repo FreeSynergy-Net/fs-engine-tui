@@ -20,6 +20,7 @@
 mod area;
 mod clean;
 mod colour;
+pub mod detail_page;
 mod engine;
 pub mod form_field;
 mod input;

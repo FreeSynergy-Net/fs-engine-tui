@@ -124,7 +124,7 @@ pub fn rows(field: &Node) -> Vec<Row> {
 }
 
 /// The line that says how many choices are not drawn: the text the node carries (`more`) with `{n}` replaced by the count, else `+N`.
-fn more_line(hidden: usize, more: Option<&str>) -> String {
+pub(crate) fn more_line(hidden: usize, more: Option<&str>) -> String {
     more.map_or_else(
         || format!("+{hidden}"),
         |text| text.replace("{n}", &hidden.to_string()),
