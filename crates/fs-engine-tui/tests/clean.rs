@@ -166,9 +166,9 @@ fn the_width_is_measured_by_grapheme_cluster() {
     assert_eq!(fit_text(family, 2), family);
     assert_eq!(fit_text(england, 2), england);
     assert_eq!(fit_text(family, 1), "");
-    // the tag characters and the zero width space take no cell; the soft hyphen takes one
+    // the tag characters, the zero width space and the soft hyphen take no cell
     assert_eq!(fit_text("a\u{200b}b", 2), "a\u{200b}b");
-    assert_eq!(fit_text("co\u{ad}op", 3), "co\u{ad}");
+    assert_eq!(fit_text("co\u{ad}op", 3), "co\u{ad}o");
     // the Persian word keeps its ZWNJ
     let persian = "\u{645}\u{6cc}\u{200c}\u{62e}\u{648}\u{627}\u{647}\u{645}";
     assert_eq!(fit_text(persian, 40), persian);

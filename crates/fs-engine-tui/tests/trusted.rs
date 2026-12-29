@@ -51,7 +51,7 @@ fn a_prompt_names_its_kind_and_title_and_covers_the_client_under_it() {
         let face = prompt(
             kind,
             "Allow this?",
-            Geometry::new(2, 2, 16, 2).expect("geometry"),
+            Geometry::new(2, 2, 24, 2).expect("geometry"),
         );
         let drawn = rows_of(&scene_with_trusted(
             client.clone(),
