@@ -3,4 +3,4 @@
 fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "7c174af18c25f1602ddccd3e4e6baac4a5d9faca" }
 fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "7c174af18c25f1602ddccd3e4e6baac4a5d9faca" }
 fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "7c174af18c25f1602ddccd3e4e6baac4a5d9faca" }
-fs-core-characters = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "0b63190662fdce11dacd1950e8c3575269b231a3" }
+fs-core-characters = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "3bba231a59effa195110a626652139f474f55a2e" }
