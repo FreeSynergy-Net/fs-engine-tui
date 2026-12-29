@@ -18,6 +18,7 @@
 #![warn(clippy::pedantic)]
 
 mod area;
+mod avatar;
 mod clean;
 mod colour;
 mod engine;

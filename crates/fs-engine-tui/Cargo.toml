@@ -18,6 +18,8 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm"]
 crossterm = "0.29"
 # The display width of a character (foreign, unchanged; the same crate ratatui uses).
 fs-core-characters = { version = "0.4.0", registry = "freesynergy" }
+# The values of the blocks (the avatar and its initials rule), engine-free.
+fs-core-component = { version = "0.0.1", registry = "freesynergy" }
 unicode-segmentation = "1"
 unicode-width = "0.2"
 # The reader of the engine profile file (a shipped crate of the engine repo; no graphics).
