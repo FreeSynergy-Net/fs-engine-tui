@@ -12,10 +12,14 @@ use unicode_width::UnicodeWidthChar;
 /// The replacement of a character that may not reach the terminal.
 const MARK: char = '\u{FFFD}';
 
-/// Is the character one that may not reach the terminal: a control character (C0, DEL, C1) or a bidirectional control (U+202A..U+202E,
-/// U+2066..U+2069)?
+/// Is the character one that may not reach the terminal: a control character (C0, DEL, C1) or a bidirectional control (the embeddings and overrides U+202A..U+202E, the isolates U+2066..U+2069 and
+/// the marks U+200E, U+200F, U+061C)?
 fn is_unsafe(c: char) -> bool {
-    c.is_control() || matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+    c.is_control()
+        || matches!(
+            c,
+            '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}'
+        )
 }
 
 /// The text with each unsafe character mapped to U+FFFD.

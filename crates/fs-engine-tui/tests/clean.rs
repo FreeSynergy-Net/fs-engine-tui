@@ -41,7 +41,10 @@ fn hostile_table() -> fs_core_engine_contract::Node {
 fn no_control(text: &str) -> bool {
     text.chars().all(|c| {
         c == '\n'
-            || !(c.is_control() || matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'))
+            || !(c.is_control() || matches!(
+                    c,
+                    '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}'
+                ))
     })
 }
 
@@ -116,4 +119,12 @@ fn the_second_column_of_a_table_starts_where_it_should_after_a_wide_cell() {
     // two columns of four cells and a gap: the second column starts at x = 5 (row 3 is the data row)
     assert_eq!(buffer.cell((5, 3)).expect("a cell").symbol(), "a");
     assert_eq!(buffer.cell((6, 3)).expect("a cell").symbol(), "b");
+}
+
+#[test]
+fn the_bidi_marks_are_mapped_too() {
+    assert_eq!(
+        clean_text("a\u{200e}b\u{200f}c\u{61c}d"),
+        "a\u{FFFD}b\u{FFFD}c\u{FFFD}d"
+    );
 }
