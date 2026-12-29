@@ -1,0 +1,149 @@
+//! Row M1: the live loop on a real terminal. The probe example runs on a pseudo terminal; the row draws, types a key, resizes the terminal,
+//! ends with `ctrl-c`, and checks that the terminal was told to leave the alternate screen, show the cursor and stop mouse capture on that
+//! way out AND after a panic of the host. A pty is a real terminal device for the program (raw mode, size, the key bytes).
+//!
+//! Pattern: Process fixture (the probe in a pty, its output read by a thread, waits with a deadline).
+
+#![cfg(unix)]
+
+use std::io::{Read, Write};
+use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, channel};
+use std::time::{Duration, Instant};
+
+use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
+
+const ENTER_ALT: &str = "\x1b[?1049h";
+const LEAVE_ALT: &str = "\x1b[?1049l";
+const SHOW_CURSOR: &str = "\x1b[?25h";
+const MOUSE_OFF: &str = "\x1b[?1000l";
+const WAIT: Duration = Duration::from_secs(30);
+
+struct Session {
+    master: Box<dyn MasterPty + Send>,
+    writer: Box<dyn Write + Send>,
+    child: Box<dyn Child + Send + Sync>,
+    chunks: Receiver<Vec<u8>>,
+    seen: String,
+}
+
+fn probe_path() -> PathBuf {
+    let mut path = std::env::current_exe().expect("the test path");
+    path.pop();
+    path.pop();
+    path.push("examples");
+    path.push("live_probe");
+    path
+}
+
+fn start() -> Session {
+    let pty = native_pty_system()
+        .openpty(PtySize {
+            rows: 24,
+            cols: 80,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .expect("a pty");
+    let mut command = CommandBuilder::new(probe_path());
+    command.env("TERM", "xterm-256color");
+    let child = pty.slave.spawn_command(command).expect("the probe starts");
+    drop(pty.slave);
+    let mut reader = pty.master.try_clone_reader().expect("a reader");
+    let writer = pty.master.take_writer().expect("a writer");
+    let (sender, chunks) = channel();
+    std::thread::spawn(move || {
+        let mut buffer = [0_u8; 4096];
+        while let Ok(n) = reader.read(&mut buffer) {
+            if n == 0 || sender.send(buffer[..n].to_vec()).is_err() {
+                break;
+            }
+        }
+    });
+    Session {
+        master: pty.master,
+        writer,
+        child,
+        chunks,
+        seen: String::new(),
+    }
+}
+
+impl Session {
+    /// Reads until the output holds `text`; panics with what was seen after the deadline.
+    fn wait_for(&mut self, text: &str) {
+        let deadline = Instant::now() + WAIT;
+        while !self.seen.contains(text) {
+            let left = deadline.saturating_duration_since(Instant::now());
+            match self.chunks.recv_timeout(left.min(Duration::from_millis(200))) {
+                Ok(bytes) => self.seen.push_str(&String::from_utf8_lossy(&bytes)),
+                Err(_) if Instant::now() >= deadline => {
+                    let _ = self.child.kill();
+                    panic!("waited for {text:?}; the terminal showed {:?}", self.seen);
+                }
+                Err(_) => {}
+            }
+        }
+    }
+
+    fn send(&mut self, bytes: &[u8]) {
+        self.writer.write_all(bytes).expect("a write");
+        self.writer.flush().expect("a flush");
+    }
+
+    /// Waits for the end of the probe and returns whether it ended well; then reads the rest of the output.
+    fn finish(&mut self) -> bool {
+        let deadline = Instant::now() + WAIT;
+        let status = loop {
+            if let Some(status) = self.child.try_wait().expect("a wait") {
+                break status;
+            }
+            assert!(Instant::now() < deadline, "the probe did not end");
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        while let Ok(bytes) = self.chunks.recv_timeout(Duration::from_millis(500)) {
+            self.seen.push_str(&String::from_utf8_lossy(&bytes));
+        }
+        status.success()
+    }
+
+    fn left_the_terminal_clean(&self) {
+        let enter = self.seen.find(ENTER_ALT).expect("it entered the alternate screen");
+        let leave = self.seen.rfind(LEAVE_ALT).expect("it left the alternate screen");
+        assert!(enter < leave, "left after entering");
+        assert!(self.seen[leave..].contains(SHOW_CURSOR) || self.seen.contains(SHOW_CURSOR));
+        assert!(self.seen.contains(MOUSE_OFF), "mouse capture was switched off");
+    }
+}
+
+#[test]
+fn the_live_loop_draws_takes_a_key_survives_a_resize_and_leaves_the_terminal_clean_on_ctrl_c() {
+    let mut session = start();
+    session.wait_for("probe: 0 keys");
+    assert!(session.seen.contains(ENTER_ALT));
+    session.send(b"a");
+    session.wait_for("probe: 1 keys");
+    session
+        .master
+        .resize(PtySize {
+            rows: 30,
+            cols: 100,
+            pixel_width: 0,
+            pixel_height: 0,
+        })
+        .expect("a resize");
+    session.send(b"b");
+    session.wait_for("probe: 2 keys");
+    session.send(&[0x03]);
+    assert!(session.finish(), "ctrl-c is a detach, not a failure");
+    session.left_the_terminal_clean();
+}
+
+#[test]
+fn the_terminal_is_put_back_after_a_panic_of_the_host() {
+    let mut session = start();
+    session.wait_for("probe: 0 keys");
+    session.send(b"p");
+    assert!(!session.finish(), "the probe panics on p");
+    session.left_the_terminal_clean();
+}
