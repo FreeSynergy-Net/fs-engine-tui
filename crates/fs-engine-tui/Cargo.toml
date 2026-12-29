@@ -1,0 +1,20 @@
+[package]
+name = "fs-engine-tui"
+description = "The terminal engine of the FreeSynergy compositor: it draws a checked scene into a grid of cells (ratatui buffer), in truecolor, 256 or 16 colours, with no GPU and no graphics library"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+readme = "../../README.md"
+
+[dependencies]
+# The one engine contract (not released yet: local builds and the CI twin patch it by sha).
+fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
+# The terminal grid and styles (foreign, unchanged). Nothing of a graphics stack: the row `no_graphics_stack` keeps it so.
+ratatui = { version = "0.30", default-features = false }
+
+[dev-dependencies]
+# The conformance rows every engine passes.
+fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }

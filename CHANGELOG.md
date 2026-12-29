@@ -1,0 +1,7 @@
+# Changelog
+
+Version = tag.
+
+## 0.0.1
+
+- **Added (AI help, Claude Sonnet 5.5): the terminal engine, first slice.** `TuiEngine` implements `EngineDraw` over a `ratatui` buffer per draw target; the blocks `app-window`, `detail-page`, `empty-state`, `item`, `list`, `partial-notice`, `split`, `status-line`, `text`, `workbench`; the one look `default` with the colours of a theme token set (`Palette`) at the colour depth of the terminal (`ColourDepth`: truecolor, 256, 16); the frame is the text of the rows (`FrameFormat::Cells`). Rows: the drawn rows, the colour depth, the conformance suite of the contract kit, and a tree row that keeps Bevy, wgpu, winit and Blinc out.
