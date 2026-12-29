@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value function – a surface that starts left of or above the grid is SHORTENED by the part outside, never moved.
 
-use fs_core_engine_contract::Geometry;
+use fs_core_engine::Geometry;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 

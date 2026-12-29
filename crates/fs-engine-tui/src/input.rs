@@ -11,7 +11,7 @@
 use crossterm::event::{
     KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
-use fs_core_engine_contract::{DisplayText, Gesture, KeyName, Point, RawInput};
+use fs_core_engine::{DisplayText, Gesture, KeyName, Point, RawInput};
 
 /// The punctuation keys and their words.
 const PUNCTUATION: [(char, &str); 11] = [

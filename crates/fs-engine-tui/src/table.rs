@@ -5,7 +5,7 @@
 //! cells than columns leaves the rest empty, a row beyond the height is not drawn. The head is bold and has a rule under it, so the head
 //! never rests on weight alone.
 
-use fs_core_engine_contract::Node;
+use fs_core_engine::Node;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};

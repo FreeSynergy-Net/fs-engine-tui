@@ -4,7 +4,7 @@
 //! its own: a token set that lacks a token is refused as `look-unsupported`. The lengths of a theme are cells in a terminal and the radius
 //! is not shown; the tokens `space-*` and `radius` are read and not drawn (declared, not silently dropped).
 
-use fs_core_engine_contract::{SceneCode, SceneRefusal, Token, TokenSet, TokenValue, refuse};
+use fs_core_engine::{SceneCode, SceneRefusal, Token, TokenSet, TokenValue, refuse};
 use ratatui::style::Color;
 
 use crate::colour::ColourDepth;

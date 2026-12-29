@@ -5,7 +5,7 @@
     reason = "every test file takes its own part of the helpers"
 )]
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, DrawTarget, EngineDraw,
     FrameFace, Geometry, IconName, LookName, Node, NodeId, PromptFace, Scene, SlotName, SlotValue,
     TokenSet, TrustedLayer,

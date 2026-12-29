@@ -7,7 +7,7 @@ use crossterm::event::{
     KeyCode, KeyEvent, KeyEventKind, KeyEventState, KeyModifiers, MouseButton, MouseEvent,
     MouseEventKind,
 };
-use fs_core_engine_contract::{Gesture, Point};
+use fs_core_engine::{Gesture, Point};
 use fs_engine_tui::{key_input, key_name, mouse_input};
 
 fn key(code: KeyCode, mods: KeyModifiers, kind: KeyEventKind) -> KeyEvent {

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, Geometry, Gesture,
     LookName, Node, NodeId, Presenting, RawInput, Scene, SceneRefusal, SlotName, SlotValue,
     TokenSet, TrustedLayer, WindowHost, WindowSpec,

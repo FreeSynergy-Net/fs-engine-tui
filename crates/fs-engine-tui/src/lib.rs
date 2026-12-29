@@ -1,4 +1,4 @@
-//! `fs-engine-tui`: the terminal engine of the compositor. It implements `EngineDraw` of `fs-core-engine-contract` and draws a checked scene
+//! `fs-engine-tui`: the terminal engine of the compositor. It implements `EngineDraw` of `fs-core-engine` and draws a checked scene
 //! into a grid of character cells (a `ratatui` buffer): no GPU, no graphics library, no window system. Geometry is counted in CELLS, lengths
 //! of the theme are cells, and the radius of a theme is declared as not shown.
 //!

@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
     FrameFormat, LookName, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent,
     refuse,

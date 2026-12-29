@@ -6,12 +6,12 @@
 mod common;
 
 use common::{checked, engine, node, scene_with_trusted, words};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, DisplayText, DrawTarget, EngineDraw, Geometry, PromptFace, PromptKind, SceneCode,
 };
 use fs_engine_tui::ColourDepth;
 
-fn rows_of(scene: &fs_core_engine_contract::Scene) -> Vec<String> {
+fn rows_of(scene: &fs_core_engine::Scene) -> Vec<String> {
     let tui = engine(ColourDepth::TrueColour);
     let frame = tui.draw(DrawTarget(1), checked(scene)).expect("a frame");
     String::from_utf8(frame.bytes)
