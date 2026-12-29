@@ -4,6 +4,6 @@ index = "https://github.com/FreeSynergy-Net/fs-crates"
 
 [patch.freesynergy]
 fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-engine-contract = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "351729117ecc87807c2b1d3457192f416bb2c12b" }
-fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "351729117ecc87807c2b1d3457192f416bb2c12b" }
-fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "351729117ecc87807c2b1d3457192f416bb2c12b" }
+fs-core-engine-contract = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "8dd53b2c08f09de6b904d4f8664bd220af2e9f34" }
+fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "8dd53b2c08f09de6b904d4f8664bd220af2e9f34" }
+fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "8dd53b2c08f09de6b904d4f8664bd220af2e9f34" }
