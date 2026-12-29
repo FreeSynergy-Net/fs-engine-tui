@@ -6,7 +6,9 @@
 mod common;
 
 use common::{checked, engine, node, scene, words};
-use fs_core_engine::{DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue};
+use fs_core_engine::{
+    DisplayText, DrawTarget, EngineDraw, SlotName, SlotValue, is_unsafe_character,
+};
 use fs_engine_tui::{ColourDepth, clean_text};
 
 /// ESC `]52;c;` clipboard write, BEL, a C1 control, DEL and a cursor move.
@@ -39,13 +41,7 @@ fn hostile_table() -> fs_core_engine::Node {
 }
 
 fn no_control(text: &str) -> bool {
-    text.chars().all(|c| {
-        c == '\n'
-            || !(c.is_control() || matches!(
-                    c,
-                    '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}' | '\u{2028}' | '\u{2029}'
-                ))
-    })
+    text.chars().all(|c| c == '\n' || !is_unsafe_character(c))
 }
 
 #[test]
@@ -126,5 +122,13 @@ fn the_bidi_marks_and_the_line_and_paragraph_separators_are_mapped_too() {
     assert_eq!(
         clean_text("a\u{200e}b\u{200f}c\u{61c}d\u{2028}e\u{2029}f"),
         "a\u{FFFD}b\u{FFFD}c\u{FFFD}d\u{FFFD}e\u{FFFD}f"
+    );
+}
+
+#[test]
+fn the_zero_width_characters_and_the_byte_order_mark_are_mapped_too() {
+    assert_eq!(
+        clean_text("a\u{200b}b\u{feff}c\u{2060}d\u{ad}e"),
+        "a\u{FFFD}b\u{FFFD}c\u{FFFD}d\u{FFFD}e"
     );
 }

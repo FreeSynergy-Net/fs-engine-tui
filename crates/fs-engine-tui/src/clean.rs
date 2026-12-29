@@ -1,32 +1,23 @@
 //! The output floor: no control character of a scene reaches the terminal, and no text is wider than its place. Object text (a cell, a caption, a label, the title of the window)
 //! is data from a program that may be hostile; an ESC, a C1 control or a BEL in it could close a sequence and open another one (the clipboard
-//! of the terminal by `OSC 52`, its title, the cursor, a mode) and the bidirectional controls could turn a line around. [`text`] maps each such
+//! of the terminal by `OSC 52`, its title, the cursor, a mode) and the bidirectional controls could turn a line around; the list of such characters is the one of the contract (`is_unsafe_character`), this module keeps none. [`text`] maps each such
 //! character to U+FFFD (a visible mark, never silence); every painter and the window title go through it, and [`fit`] also cuts by display
 //! width (a wide character takes two cells). [`sweep`] over the whole buffer after every painter ran is the net under them.
 //!
 //! Pattern: Sanitiser at the boundary (one pass before the output, never a filter per painter).
 
+use fs_core_engine::is_unsafe_character;
 use ratatui::buffer::Buffer;
 use unicode_width::UnicodeWidthChar;
 
 /// The replacement of a character that may not reach the terminal.
 const MARK: char = '\u{FFFD}';
 
-/// Is the character one that may not reach the terminal: a control character (C0, DEL, C1) or a bidirectional control (the embeddings and overrides U+202A..U+202E, the isolates U+2066..U+2069 and
-/// the marks U+200E, U+200F, U+061C) or a line or paragraph separator (U+2028, U+2029)?
-fn is_unsafe(c: char) -> bool {
-    c.is_control()
-        || matches!(
-            c,
-            '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}' | '\u{2028}' | '\u{2029}'
-        )
-}
-
 /// The text with each unsafe character mapped to U+FFFD.
 #[must_use]
 pub fn text(text: &str) -> String {
     text.chars()
-        .map(|c| if is_unsafe(c) { MARK } else { c })
+        .map(|c| if is_unsafe_character(c) { MARK } else { c })
         .collect()
 }
 
@@ -52,7 +43,7 @@ pub fn sweep(buffer: &mut Buffer) {
     for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
             if let Some(cell) = buffer.cell_mut((x, y))
-                && cell.symbol().chars().any(is_unsafe)
+                && cell.symbol().chars().any(is_unsafe_character)
             {
                 let cleaned = text(cell.symbol());
                 cell.set_symbol(&cleaned);
