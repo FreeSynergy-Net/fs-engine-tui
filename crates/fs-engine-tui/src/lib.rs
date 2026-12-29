@@ -21,6 +21,7 @@ mod area;
 mod clean;
 mod colour;
 mod engine;
+pub mod form_field;
 mod input;
 mod live;
 mod paint;
