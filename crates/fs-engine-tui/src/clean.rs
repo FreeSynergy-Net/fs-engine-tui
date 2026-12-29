@@ -13,12 +13,12 @@ use unicode_width::UnicodeWidthChar;
 const MARK: char = '\u{FFFD}';
 
 /// Is the character one that may not reach the terminal: a control character (C0, DEL, C1) or a bidirectional control (the embeddings and overrides U+202A..U+202E, the isolates U+2066..U+2069 and
-/// the marks U+200E, U+200F, U+061C)?
+/// the marks U+200E, U+200F, U+061C) or a line or paragraph separator (U+2028, U+2029)?
 fn is_unsafe(c: char) -> bool {
     c.is_control()
         || matches!(
             c,
-            '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}'
+            '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}' | '\u{2028}' | '\u{2029}'
         )
 }
 
