@@ -30,3 +30,5 @@ fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }
 # The pty row `tests/pty.rs` runs the probe on a pseudo terminal (foreign, unchanged; unix only).
 [target.'cfg(unix)'.dev-dependencies]
 portable-pty = "0.9"
+# What a terminal would show after the bytes it was sent (the row reads the screen, not the escape sequences).
+vt100 = "0.15"
