@@ -1,7 +1,7 @@
 //! The painter of the block `table`: a caption, a head line with a rule under it, then one line per row, the columns of equal width.
 //!
 //! Pattern: Visitor step (one function over a node, called by `paint`). The node carries `caption` (text), `columns` (a list of nodes with the
-//! text slot `label`) and `rows` (a list of nodes with `cells`, a list of nodes with `label`). A cell is cut at its column, a row with fewer
+//! text slot `label`) and `rows` (a list of nodes with `cells`, a list of nodes with `label`). A cell is cut at its column by display width, a row with fewer
 //! cells than columns leaves the rest empty, a row beyond the height is not drawn. The head is bold and has a rule under it, so the head
 //! never rests on weight alone.
 
@@ -44,13 +44,7 @@ fn cells_line(
     }
     let mut x = area.x;
     for (at, width) in widths.iter().enumerate() {
-        let text: String = cells
-            .get(at)
-            .copied()
-            .unwrap_or("")
-            .chars()
-            .take(usize::from(*width))
-            .collect();
+        let text = crate::clean::fit(cells.get(at).copied().unwrap_or(""), usize::from(*width));
         buffer.set_string(x, area.y + row, text, style);
         x = x.saturating_add(width + GAP);
     }
@@ -65,7 +59,7 @@ pub fn paint(buffer: &mut Buffer, area: Rect, node: &Node, palette: &Palette) {
     let bold = ink.add_modifier(Modifier::BOLD);
     let mut row: u16 = 0;
     if let Some(caption) = node.text_slot("caption") {
-        let shown: String = caption.chars().take(usize::from(area.width)).collect();
+        let shown = crate::clean::fit(caption, usize::from(area.width));
         buffer.set_string(area.x, area.y, shown, bold);
         row += 1;
     }

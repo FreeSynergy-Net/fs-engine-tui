@@ -212,3 +212,30 @@ fn a_termination_after_the_loop_ended_still_ends_the_process() {
         "the signal ended the process, not the end of the sleep"
     );
 }
+
+#[test]
+fn no_control_sequence_of_a_hostile_scene_or_title_reaches_the_terminal() {
+    let mut session = start_with(&["--hostile"]);
+    // the harmless part is drawn: the engine ran and the page is on the screen
+    session.wait_for("ok");
+    session.send(&[0x03]);
+    assert!(session.finish(), "ctrl-c is a detach");
+    for (needle, what) in [
+        ("\u{1b}]52", "the clipboard write (OSC 52)"),
+        ("\u{1b}[9999;9999H", "the cursor move"),
+        ("\u{85}", "the C1 control"),
+        ("\u{202e}", "the bidi override"),
+        ("Zm9v\u{7}", "the BEL that closes an OSC"),
+    ] {
+        assert!(
+            !session.seen.contains(needle),
+            "{what} reached the terminal: {:?}",
+            session.seen
+        );
+    }
+    assert!(
+        session.screen.screen().contents().contains('\u{FFFD}')
+            || session.seen.contains('\u{FFFD}'),
+        "the unsafe characters are shown as a mark"
+    );
+}

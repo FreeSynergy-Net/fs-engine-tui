@@ -34,10 +34,75 @@ const THEME: [(&str, &str); 15] = [
 struct Probe {
     engine: Arc<TuiEngine>,
     typed: usize,
+    hostile: bool,
 }
 
+/// What a hostile program would put into its texts: a clipboard write (`OSC 52`), a cursor move, a BEL, a C1 control and a bidi override.
+const HOSTILE: &str = "ok\u{1b}]52;c;Zm9v\u{7}\u{1b}[9999;9999H\u{85}\u{202e}end";
+
 impl Probe {
+    /// The scene of `--hostile`: a detail page (title, summary) with a table below it (caption, a column head, a cell), all with HOSTILE.
+    fn hostile_scene() -> Scene {
+        let text = |id: u64, block: &str, geometry: Geometry, slot: &str| {
+            Node::new(
+                NodeId::new(id),
+                BlockName::parse(block).expect("block"),
+                geometry,
+            )
+            .with_slot(
+                SlotName::parse(slot).expect("slot"),
+                SlotValue::Text(DisplayText::new(HOSTILE).expect("text")),
+            )
+        };
+        let list = |items: Vec<Node>| SlotValue::List(items);
+        let head = text(
+            3,
+            "item",
+            Geometry::new(0, 0, 1, 1).expect("geometry"),
+            "label",
+        );
+        let cell = text(
+            5,
+            "item",
+            Geometry::new(0, 0, 1, 1).expect("geometry"),
+            "label",
+        );
+        let row = Node::new(
+            NodeId::new(4),
+            BlockName::parse("item").expect("block"),
+            Geometry::new(0, 0, 1, 1).expect("geometry"),
+        )
+        .with_slot(SlotName::parse("cells").expect("slot"), list(vec![cell]));
+        let table = text(
+            2,
+            "table",
+            Geometry::new(0, 4, 40, 4).expect("geometry"),
+            "caption",
+        )
+        .with_slot(SlotName::parse("columns").expect("slot"), list(vec![head]))
+        .with_slot(SlotName::parse("rows").expect("slot"), list(vec![row]));
+        let mut page = text(
+            1,
+            "detail-page",
+            Geometry::new(0, 0, 40, 8).expect("geometry"),
+            "title",
+        )
+        .with_slot(
+            SlotName::parse("summary").expect("slot"),
+            SlotValue::Text(DisplayText::new(HOSTILE).expect("text")),
+        );
+        page.children.push(table);
+        Scene::new(
+            LookName::parse("default").expect("look"),
+            page,
+            TrustedLayer::empty(),
+        )
+    }
+
     fn scene(&self) -> Scene {
+        if self.hostile {
+            return Self::hostile_scene();
+        }
         let text = format!("probe: {} keys", self.typed);
         let root = Node::new(
             NodeId::new(1),
@@ -86,11 +151,17 @@ fn main() {
     let palette =
         Palette::from_tokens("default", &tokens, ColourDepth::TrueColour).expect("a palette");
     let engine = Arc::new(TuiEngine::new(palette));
-    let spec = WindowSpec::new(DisplayText::new("probe").expect("title"), 640, 480, true)
-        .expect("a window");
+    let title = if std::env::args().any(|a| a == "--hostile") {
+        HOSTILE
+    } else {
+        "probe"
+    };
+    let spec =
+        WindowSpec::new(DisplayText::new(title).expect("title"), 640, 480, true).expect("a window");
     let probe = Probe {
         engine: Arc::clone(&engine),
         typed: 0,
+        hostile: std::env::args().any(|a| a == "--hostile"),
     };
     if let Err(refusal) = run(&engine, &spec, probe) {
         eprintln!("probe: {refusal:?}");
