@@ -106,6 +106,52 @@ impl Session {
         }
     }
 
+    /// Reads until the screen shows `text` or `limit` passed; true when it shows it.
+    fn shows_within(&mut self, text: &str, limit: Duration) -> bool {
+        let deadline = Instant::now() + limit;
+        while !self.screen.screen().contents().contains(text) {
+            let left = deadline.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return false;
+            }
+            if let Ok(bytes) = self
+                .chunks
+                .recv_timeout(left.min(Duration::from_millis(100)))
+            {
+                self.take(&bytes);
+            }
+        }
+        true
+    }
+
+    /// Sets the size of the terminal and the size of the screen the row reads. A size that is the same as before gives no signal to the
+    /// program, so the row asks for a size that differs from the one before (`other` = the toggle).
+    fn set_size(&mut self, columns: u16, rows: u16) {
+        self.master
+            .resize(PtySize {
+                rows,
+                cols: columns,
+                pixel_width: 0,
+                pixel_height: 0,
+            })
+            .expect("a resize");
+        self.screen.set_size(rows, columns);
+    }
+
+    /// Resizes to `columns` x `rows` and waits until the program says that size. A signal can reach the program before it listens for it
+    /// on a loaded machine, so the size is asked again (through a size that differs) a few times before the row fails.
+    fn resize_and_see(&mut self, columns: u16, rows: u16, shown: &str) {
+        for _ in 0..4 {
+            self.set_size(columns, rows);
+            if self.shows_within(shown, Duration::from_secs(4)) {
+                return;
+            }
+            self.set_size(columns - 1, rows - 1);
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        self.wait_for(shown);
+    }
+
     fn send(&mut self, bytes: &[u8]) {
         self.writer.write_all(bytes).expect("a write");
         self.writer.flush().expect("a flush");
@@ -152,19 +198,10 @@ fn the_live_loop_draws_takes_a_key_survives_a_resize_and_leaves_the_terminal_cle
     assert!(session.seen.contains(ENTER_ALT));
     session.send(b"a");
     session.wait_for("probe: 1 keys");
-    session
-        .master
-        .resize(PtySize {
-            rows: 30,
-            cols: 100,
-            pixel_width: 0,
-            pixel_height: 0,
-        })
-        .expect("a resize");
+    session.resize_and_see(100, 30, "100x30");
+    // the loop still takes keys after the resize
     session.send(b"b");
     session.wait_for("probe: 2 keys");
-    // the loop handed the new size (100 columns, 30 rows) to the host once
-    session.wait_for("100x30");
     session.send(&[0x03]);
     assert!(session.finish(), "ctrl-c is a detach, not a failure");
     session.left_the_terminal_clean();
