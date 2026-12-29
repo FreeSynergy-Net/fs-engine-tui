@@ -99,12 +99,12 @@ fn the_second_column_of_a_table_starts_where_it_should_after_a_wide_cell() {
     let tui = engine(ColourDepth::TrueColour);
     let row = words(node(20, "item", (0, 0, 1, 1)), "x", "").with_slot(
         SlotName::parse("cells").expect("slot"),
-        labels(&["\u{65e5}\u{672c}\u{8a9e}", "ab"]),
+        labels(300, &["\u{65e5}\u{672c}\u{8a9e}", "ab"]),
     );
     let table = words(node(1, "table", (0, 0, 9, 4)), "caption", "T")
         .with_slot(
             SlotName::parse("columns").expect("slot"),
-            labels(&["A", "B"]),
+            labels(100, &["A", "B"]),
         )
         .with_slot(
             SlotName::parse("rows").expect("slot"),

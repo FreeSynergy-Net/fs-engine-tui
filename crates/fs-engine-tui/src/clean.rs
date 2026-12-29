@@ -47,11 +47,11 @@ pub fn sweep(buffer: &mut Buffer) {
     let area = buffer.area;
     for y in area.top()..area.bottom() {
         for x in area.left()..area.right() {
-            if let Some(cell) = buffer.cell_mut((x, y)) {
-                if cell.symbol().chars().any(is_unsafe) {
-                    let cleaned = text(cell.symbol());
-                    cell.set_symbol(&cleaned);
-                }
+            if let Some(cell) = buffer.cell_mut((x, y))
+                && cell.symbol().chars().any(is_unsafe)
+            {
+                let cleaned = text(cell.symbol());
+                cell.set_symbol(&cleaned);
             }
         }
     }
