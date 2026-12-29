@@ -157,3 +157,18 @@ fn forgetting_a_target_drops_its_buffer() {
     tui.forget(DrawTarget(7));
     assert!(tui.buffer(DrawTarget(7)).is_none());
 }
+
+#[test]
+fn the_profile_says_a_terminal_shows_no_effect_and_needs_the_colours_only() {
+    use fs_core_engine_contract::{Capability, Shown, Token};
+    let tui = engine(ColourDepth::TrueColour);
+    let profile = tui.capabilities().profile;
+    assert_eq!(profile.shows(), []);
+    assert_eq!(profile.resolve(Capability::BackdropBlur), Shown::Flat);
+    assert_eq!(profile.resolve(Capability::ThreeDScene), Shown::Flat);
+    assert!(profile.required().contains(&Token::Ink));
+    assert!(
+        !profile.required().contains(&Token::Radius),
+        "the radius is not shown, so not required"
+    );
+}

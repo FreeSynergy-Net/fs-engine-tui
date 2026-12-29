@@ -108,6 +108,7 @@ impl EngineDraw for TuiEngine {
             },
             formats: vec![FrameFormat::Cells],
             looks: vec![LookName::parse(LOOK).expect("a look name")],
+            profile: crate::profile::engine_profile(),
         }
     }
 
