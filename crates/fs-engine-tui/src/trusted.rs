@@ -1,10 +1,11 @@
-//! The trusted layer in cells: the frame with the program identity, the AI mark, the safe zone and the vault or door prompt.
+//! The trusted layer in cells: the frame with the program identity, the AI mark and the safe zone. A vault or door prompt is NOT drawn:
+//! the engine has no input yet, so `draw` refuses a scene with a prompt before it paints (`prompt-unsupported`).
 //!
 //! Pattern: Adapter – the layer is plain data of the contract; every surface is placed at the geometry the compositor sent and drawn LAST,
 //! above the whole client tree. These painters are not in the table of client blocks, so no client block name can reach them. A cue is
-//! never a colour alone: the AI mark is the word `AI`, a prompt names its kind (`[vault]`, `[door]`) in its first line.
+//! never a colour alone: the AI mark is the word `AI`.
 
-use fs_core_engine_contract::{AiMark, Geometry, PromptKind, TrustedLayer};
+use fs_core_engine_contract::{AiMark, Geometry, TrustedLayer};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
@@ -15,15 +16,7 @@ use crate::palette::Palette;
 pub const AI_MARK: &str = "AI";
 
 fn rect(buffer: &Buffer, geometry: Geometry) -> Rect {
-    let clip = |v: i32| u16::try_from(v.max(0)).unwrap_or(u16::MAX);
-    let wide = |v: u32| u16::try_from(v).unwrap_or(u16::MAX);
-    Rect::new(
-        clip(geometry.x()),
-        clip(geometry.y()),
-        wide(geometry.width()),
-        wide(geometry.height()),
-    )
-    .intersection(buffer.area)
+    crate::area::clip(buffer, geometry)
 }
 
 /// Clears the area to spaces in `style`: what a client drew there must not show through a trusted surface.
@@ -41,7 +34,7 @@ fn put(buffer: &mut Buffer, area: Rect, row: u16, text: &str, style: Style) {
     }
 }
 
-/// Paints the layer: the frame, then the safe zone, then the prompt (the prompt is the last thing drawn).
+/// Paints the layer: the frame, then the safe zone.
 pub fn layer(buffer: &mut Buffer, layer: &TrustedLayer, palette: &Palette) {
     if let Some(frame) = layer.frame() {
         let area = rect(buffer, frame.geometry);
@@ -73,16 +66,5 @@ pub fn layer(buffer: &mut Buffer, layer: &TrustedLayer, palette: &Palette) {
             area,
             Style::default().fg(palette.ink).bg(palette.page),
         );
-    }
-    if let Some(prompt) = layer.prompt() {
-        let area = rect(buffer, prompt.geometry);
-        let style = Style::default().fg(palette.problem_ink).bg(palette.problem);
-        fill(buffer, area, style);
-        let kind = match prompt.kind {
-            PromptKind::Vault => "[vault]",
-            PromptKind::Door => "[door]",
-        };
-        put(buffer, area, 0, kind, style.add_modifier(Modifier::BOLD));
-        put(buffer, area, 1, prompt.title.as_str(), style);
     }
 }

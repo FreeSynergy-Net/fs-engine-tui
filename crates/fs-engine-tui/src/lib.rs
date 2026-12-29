@@ -17,6 +17,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod area;
 mod colour;
 mod engine;
 mod paint;
