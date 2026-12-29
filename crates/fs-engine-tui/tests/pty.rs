@@ -163,6 +163,8 @@ fn the_live_loop_draws_takes_a_key_survives_a_resize_and_leaves_the_terminal_cle
         .expect("a resize");
     session.send(b"b");
     session.wait_for("probe: 2 keys");
+    // the loop handed the new size (100 columns, 30 rows) to the host once
+    session.wait_for("100x30");
     session.send(&[0x03]);
     assert!(session.finish(), "ctrl-c is a detach, not a failure");
     session.left_the_terminal_clean();

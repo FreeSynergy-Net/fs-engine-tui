@@ -15,7 +15,8 @@ use crossterm::event::{
 };
 use crossterm::execute;
 use fs_core_engine::{
-    DrawTarget, EngineFailure, Presenting, SceneRefusal, WindowHost, WindowSpec, engine_failed,
+    DrawTarget, EngineFailure, Extent, Presenting, ResizeLatest, SceneRefusal, SizeUnit,
+    WindowHost, WindowSpec, engine_failed,
 };
 use ratatui::DefaultTerminal;
 
@@ -192,7 +193,17 @@ fn run_loop<H: WindowHost>(
     );
     host.open()?;
     let mut target: Option<DrawTarget> = None;
+    let mut resizes = ResizeLatest::new(SizeUnit::Cells);
     loop {
+        // a resize goes to the host once per frame, with the latest size only (a drag gives many)
+        if let Some(target) = target
+            && let Some(taken) = resizes.take()
+        {
+            if taken.first_clamp {
+                eprintln!("terminal: the size was moved into the bounds of the cells");
+            }
+            host.resized(target, taken.extent);
+        }
         if signals::ended() || host.redraw()? == Presenting::Close {
             return Ok(());
         }
@@ -212,6 +223,14 @@ fn run_loop<H: WindowHost>(
         let event = read().map_err(|_| engine_failed(EngineFailure::Other))?;
         if is_detach(&event) {
             return Ok(());
+        }
+        if let Event::Resize(columns, rows) = event {
+            let _ = resizes.push(Extent::new(
+                SizeUnit::Cells,
+                u32::from(columns),
+                u32::from(rows),
+            ));
+            continue;
         }
         let raw = match event {
             Event::Key(key) => key_input(key),

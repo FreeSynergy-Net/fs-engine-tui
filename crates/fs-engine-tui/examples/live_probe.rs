@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use fs_core_engine::{
-    BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, Geometry, Gesture,
+    BlockName, ConnectionAudience, DisplayText, DrawTarget, EngineDraw, Extent, Geometry, Gesture,
     LookName, Node, NodeId, Presenting, RawInput, Scene, SceneRefusal, SlotName, SlotValue,
     TokenSet, TrustedLayer, WindowHost, WindowSpec,
 };
@@ -34,6 +34,8 @@ const THEME: [(&str, &str); 15] = [
 struct Probe {
     engine: Arc<TuiEngine>,
     typed: usize,
+    /// The size the loop last handed over (columns, rows).
+    size: Option<(u32, u32)>,
     hostile: bool,
 }
 
@@ -103,7 +105,10 @@ impl Probe {
         if self.hostile {
             return Self::hostile_scene();
         }
-        let text = format!("probe: {} keys", self.typed);
+        let text = match self.size {
+            Some((columns, rows)) => format!("probe: {} keys {columns}x{rows}", self.typed),
+            None => format!("probe: {} keys", self.typed),
+        };
         let root = Node::new(
             NodeId::new(1),
             BlockName::parse("text").expect("block"),
@@ -137,6 +142,11 @@ impl WindowHost for Probe {
         Ok(Presenting::Keep)
     }
 
+    fn resized(&mut self, _target: DrawTarget, extent: Extent) -> bool {
+        self.size = Some((extent.width(), extent.height()));
+        true
+    }
+
     fn input(&mut self, _target: DrawTarget, raw: RawInput) -> bool {
         if let Gesture::TextInput(text) = &raw.gesture {
             assert!(text.as_str() != "p", "the probe panics on the key p");
@@ -161,6 +171,7 @@ fn main() {
     let probe = Probe {
         engine: Arc::clone(&engine),
         typed: 0,
+        size: None,
         hostile: std::env::args().any(|a| a == "--hostile"),
     };
     if let Err(refusal) = run(&engine, &spec, probe) {
