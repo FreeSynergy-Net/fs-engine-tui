@@ -18,6 +18,7 @@
 #![warn(clippy::pedantic)]
 
 mod area;
+mod clean;
 mod colour;
 mod engine;
 mod input;
@@ -28,6 +29,7 @@ mod profile;
 mod table;
 mod trusted;
 
+pub use clean::text as clean_text;
 pub use colour::ColourDepth;
 pub use engine::{BLOCKS, TuiEngine};
 pub use input::{key_input, key_name, mouse_input};
