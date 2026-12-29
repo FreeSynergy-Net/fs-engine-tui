@@ -326,6 +326,7 @@ dependencies = [
  "portable-pty",
  "ratatui",
  "signal-hook",
+ "unicode-width 0.2.3",
  "vt100",
 ]
 
