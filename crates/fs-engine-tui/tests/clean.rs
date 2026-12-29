@@ -43,7 +43,7 @@ fn no_control(text: &str) -> bool {
         c == '\n'
             || !(c.is_control() || matches!(
                     c,
-                    '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}'
+                    '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200E}' | '\u{200F}' | '\u{061C}' | '\u{2028}' | '\u{2029}'
                 ))
     })
 }
@@ -122,9 +122,9 @@ fn the_second_column_of_a_table_starts_where_it_should_after_a_wide_cell() {
 }
 
 #[test]
-fn the_bidi_marks_are_mapped_too() {
+fn the_bidi_marks_and_the_line_and_paragraph_separators_are_mapped_too() {
     assert_eq!(
-        clean_text("a\u{200e}b\u{200f}c\u{61c}d"),
-        "a\u{FFFD}b\u{FFFD}c\u{FFFD}d"
+        clean_text("a\u{200e}b\u{200f}c\u{61c}d\u{2028}e\u{2029}f"),
+        "a\u{FFFD}b\u{FFFD}c\u{FFFD}d\u{FFFD}e\u{FFFD}f"
     );
 }
