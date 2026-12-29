@@ -77,9 +77,7 @@ fn a_detail_page_says_its_picture_by_name_its_title_and_its_fields() {
     let page = words(node(1, "detail-page", (0, 0, 30, 6)), "title", "Screenshot")
         .with_slot(
             SlotName::parse("face").expect("slot"),
-            SlotValue::Picture(
-                fs_core_engine::PictureName::parse("shot-1").expect("name"),
-            ),
+            SlotValue::Picture(fs_core_engine::PictureName::parse("shot-1").expect("name")),
         )
         .with_slot(
             SlotName::parse("fields").expect("slot"),
