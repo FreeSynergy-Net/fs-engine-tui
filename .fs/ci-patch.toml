@@ -1,9 +1,8 @@
 # The neighbour crates that are not in the index yet, by the exact sha of the owner's pushed commit (patch-by-sha CI; removed when indexed).
 [registries.freesynergy]
-index = "https://github.com/FreeSynergy-Net/fs-crates"
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
 
 [patch.freesynergy]
-fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-engine-contract = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "a5787542c18e1b5b4ae51f6b8098408bb7bfdc8b" }
-fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "a5787542c18e1b5b4ae51f6b8098408bb7bfdc8b" }
-fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "a5787542c18e1b5b4ae51f6b8098408bb7bfdc8b" }
+fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "85c464fdce0d79954b7badc187b1adde4f5cd1f0" }
+fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "85c464fdce0d79954b7badc187b1adde4f5cd1f0" }
+fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "85c464fdce0d79954b7badc187b1adde4f5cd1f0" }
