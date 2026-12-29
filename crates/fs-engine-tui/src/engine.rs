@@ -127,10 +127,6 @@ impl EngineDraw for TuiEngine {
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let scene = scene.scene();
         self.capabilities().check_look(scene)?;
-        // no input yet: a prompt could not be answered, and it must not be shown nowhere while the compositor thinks it is shown
-        if scene.trusted.prompt().is_some() {
-            return Err(refuse(SceneCode::PromptUnsupported));
-        }
         if let Some(block) = first_unsupported(&scene.root) {
             return Err(refuse(SceneCode::BlockUnsupported).with_text("block", block));
         }
