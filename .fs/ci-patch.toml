@@ -1,5 +1,5 @@
 # The neighbour crates that are not in the index yet, by the exact sha of the owner's pushed commit (patch-by-sha CI; removed when indexed).
 [patch.freesynergy]
-fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "77420e8468e345b126a42e16eb94a160770786fc" }
-fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "77420e8468e345b126a42e16eb94a160770786fc" }
-fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "77420e8468e345b126a42e16eb94a160770786fc" }
+fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "915001cec1b13132c0cb260f95ef4bd44b77c210" }
+fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "915001cec1b13132c0cb260f95ef4bd44b77c210" }
+fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "915001cec1b13132c0cb260f95ef4bd44b77c210" }
