@@ -29,10 +29,7 @@ pub fn scene(buffer: &mut Buffer, scene: &Scene, palette: &Palette) {
 }
 
 fn rect_of(buffer: &Buffer, node: &Node) -> Rect {
-    let g = node.geometry;
-    let clip = |v: i32| u16::try_from(v.max(0)).unwrap_or(u16::MAX);
-    let wide = |v: u32| u16::try_from(v).unwrap_or(u16::MAX);
-    Rect::new(clip(g.x()), clip(g.y()), wide(g.width()), wide(g.height())).intersection(buffer.area)
+    crate::area::clip(buffer, node.geometry)
 }
 
 fn line(buffer: &mut Buffer, area: Rect, row: u16, text: &str, style: Style) {
