@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   check:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@b420920001399855b2515a2f1a58ecdd7637c600
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@5ac9e306138d4c05341a41f721dd3557badf5bef
