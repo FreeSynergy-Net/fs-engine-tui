@@ -12,11 +12,11 @@ use fs_engine_tui::{ColourDepth, clean_text};
 /// ESC `]52;c;` clipboard write, BEL, a C1 control, DEL and a cursor move.
 const HOSTILE: &str = "ok\u{1b}]52;c;Zm9v\u{7}\u{85}\u{7f}\u{1b}[2J\u{202e} end\u{2066}";
 
-fn labels(texts: &[&str]) -> SlotValue {
+fn labels(first_id: u64, texts: &[&str]) -> SlotValue {
     SlotValue::List(
         texts
             .iter()
-            .zip(2_u64..)
+            .zip(first_id..)
             .map(|(text, id)| words(node(id, "item", (0, 0, 1, 1)), "label", text))
             .collect(),
     )
@@ -25,12 +25,12 @@ fn labels(texts: &[&str]) -> SlotValue {
 fn hostile_table() -> fs_core_engine_contract::Node {
     let row = words(node(20, "item", (0, 0, 1, 1)), "x", "").with_slot(
         SlotName::parse("cells").expect("slot"),
-        labels(&[HOSTILE, "fine"]),
+        labels(300, &[HOSTILE, "fine"]),
     );
     words(node(1, "table", (0, 0, 40, 5)), "caption", HOSTILE)
         .with_slot(
             SlotName::parse("columns").expect("slot"),
-            labels(&[HOSTILE, "Due"]),
+            labels(100, &[HOSTILE, "Due"]),
         )
         .with_slot(
             SlotName::parse("rows").expect("slot"),
