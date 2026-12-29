@@ -22,8 +22,10 @@ mod colour;
 mod engine;
 mod paint;
 mod palette;
+mod profile;
 mod trusted;
 
 pub use colour::ColourDepth;
 pub use engine::{BLOCKS, TuiEngine};
 pub use palette::Palette;
+pub use profile::engine_profile;

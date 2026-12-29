@@ -1,0 +1,13 @@
+# The profile of fs-engine-tui: what a terminal shows of the capability words of the engine contract (yes or no) and the tokens a theme must
+# give for it. A terminal shows no translucency, blur, shadow, rounded corner, gradient or 3D scene; it needs the colours, not the lengths
+# (a length is a cell count the painters do not read yet).
+[capabilities]
+translucency = "no"
+backdrop-blur = "no"
+shadow = "no"
+rounded-corner = "no"
+gradient = "no"
+3d-scene = "no"
+
+[tokens]
+required = ["page", "surface", "bar", "line", "ink", "ink-dim", "accent", "accent-ink", "problem", "problem-ink", "title"]
