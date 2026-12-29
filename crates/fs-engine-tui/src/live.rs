@@ -63,7 +63,7 @@ impl Drop for Guard {
 mod signals {
     use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
-    use fs_core_engine_contract::{EngineFailure, SceneRefusal, engine_failed};
+    use fs_core_engine_contract::SceneRefusal;
 
     /// True while a loop runs (a signal then ends the loop).
     static ACTIVE: AtomicBool = AtomicBool::new(false);
@@ -75,6 +75,7 @@ mod signals {
     pub fn watch() -> Result<(), SceneRefusal> {
         use std::sync::OnceLock;
 
+        use fs_core_engine_contract::{EngineFailure, engine_failed};
         use signal_hook::consts::{SIGHUP, SIGTERM};
         use signal_hook::low_level::{emulate_default_handler, register};
 
@@ -97,10 +98,13 @@ mod signals {
             }
             Ok(())
         });
-        installed.as_ref().map(|()| ()).map_err(|why| {
-            eprintln!("terminal: cannot watch the termination signals: {why}");
-            engine_failed(EngineFailure::Other)
-        })
+        match installed {
+            Ok(()) => Ok(()),
+            Err(why) => {
+                eprintln!("terminal: cannot watch the termination signals: {why}");
+                Err(engine_failed(EngineFailure::Other))
+            }
+        }
     }
 
     /// No signals to watch on this system.
