@@ -65,6 +65,16 @@ fn a_masked_value_is_drawn_as_the_dots_never_as_an_empty_text() {
 }
 
 #[test]
+fn a_masked_title_or_summary_is_drawn_as_the_dots_too() {
+    let head = node(1, "detail-page", (0, 0, 40, 80))
+        .with_slot(SlotName::parse("title").expect("slot"), SlotValue::Masked)
+        .with_slot(SlotName::parse("summary").expect("slot"), SlotValue::Masked);
+    let shown = drawn(head);
+    assert_eq!(shown[0], fs_engine_tui::form_field::MASK);
+    assert_eq!(shown[1], fs_engine_tui::form_field::MASK);
+}
+
+#[test]
 fn past_the_most_fields_the_page_counts_the_rest() {
     let many: Vec<Node> = (0..MOST_FIELDS + 6)
         .map(|n| field(&format!("f{n}"), "v"))

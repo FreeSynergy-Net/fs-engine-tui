@@ -49,11 +49,11 @@ pub fn rows(page: &Node) -> Vec<Row> {
         out.push(row(format!("[picture: {name}]"), Role::Note));
     }
     out.push(row(
-        page.text_slot("title").unwrap_or("").to_owned(),
+        shown_text(page, "title").unwrap_or("").to_owned(),
         Role::Title,
     ));
     for slot in ["summary", "state"] {
-        if let Some(text) = page.text_slot(slot) {
+        if let Some(text) = shown_text(page, slot) {
             out.push(row(text.to_owned(), Role::Note));
         }
     }
